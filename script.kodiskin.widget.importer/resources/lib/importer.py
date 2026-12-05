@@ -82,6 +82,11 @@ PRELOADED_SKIN_SETTINGS = [
         "resources/preloaded/skin-settings/skin.arctic.fuse.3/settings.xml",
     ),
 ]
+ENGLISH_MENU_LABEL = "English AF3 menu entries only"
+ENGLISH_MENU_PRESET_PATH = (
+    "resources/preloaded/skin-settings/skin.dutchtech.fuse.3.kodienglish/menu-entries.xml"
+)
+ENGLISH_MENU_SUMMARY = "Home = TV Shows, hub 1102 = Movies, hub 1104 = Cloud Storage"
 USER_AGENT = "{}/0.1.19 Kodi".format(ADDON_ID)
 IMPORT_MODE_OVERWRITE = "overwrite"
 IMPORT_MODE_APPEND = "append"
@@ -232,6 +237,9 @@ def main() -> None:
         if action == "skin_settings":
             import_preloaded_skin_settings(ui)
             return
+        if action == "english_menu_entries":
+            import_english_menu_entries(ui)
+            return
         complete_af3_setup = action == "preloaded_af3_dutchtech_setup"
         preloaded_af3_english = action == "preloaded_af3_english_widgets"
         complete_ah2_setup = action == "preloaded_ah2_setup"
@@ -272,6 +280,7 @@ def main() -> None:
                 import_mode,
                 complete_af3_setup,
                 ui,
+                include_menu_entries=preloaded_af3_english,
             ):
                 return
 
@@ -279,6 +288,8 @@ def main() -> None:
                 skinvariables_package.files, target_skin, video_rewrite, import_mode, ui
             )
             settings_backup_dir = ""
+            if preloaded_af3_english:
+                settings_backup_dir = apply_english_menu_entries(target_skin, video_rewrite, ui)
             if complete_af3_setup:
                 preset = skin_settings_preset_by_label(PRELOADED_AF3_SETTINGS_LABEL)
                 settings_payload = read_skin_settings_payload(skin_settings_preset_path(preset))
@@ -308,6 +319,10 @@ def main() -> None:
                 )
             if complete_af3_setup:
                 imported_note = "{} Imported MacBook AF3 skin settings.".format(imported_note)
+            if preloaded_af3_english:
+                imported_note = "{} Set the menu entries ({}).".format(
+                    imported_note, ENGLISH_MENU_SUMMARY
+                )
 
             ui.ok(
                 ADDON_NAME,
@@ -400,22 +415,17 @@ def main() -> None:
 
 
 def choose_action(ui: KodiUI) -> str:
-    options = [
-        PRELOADED_AF3_DUTCH_SETUP_LABEL,
-        PRELOADED_AF3_ENGLISH_SETUP_LABEL,
-        "Import widgets from source",
-        PRELOADED_AH2_SETUP_LABEL,
+    actions = [
+        (PRELOADED_AF3_DUTCH_SETUP_LABEL, "preloaded_af3_dutchtech_setup"),
+        (PRELOADED_AF3_ENGLISH_SETUP_LABEL, "preloaded_af3_english_widgets"),
+        (ENGLISH_MENU_LABEL, "english_menu_entries"),
+        ("Import widgets from source", "widgets"),
+        (PRELOADED_AH2_SETUP_LABEL, "preloaded_ah2_setup"),
     ]
-    choice = ui.select(ADDON_NAME, options)
+    choice = ui.select(ADDON_NAME, [label for label, _action in actions])
     if choice < 0:
         raise ImportCancelled()
-    if choice == 0:
-        return "preloaded_af3_dutchtech_setup"
-    if choice == 1:
-        return "preloaded_af3_english_widgets"
-    if choice == 3:
-        return "preloaded_ah2_setup"
-    return "widgets"
+    return actions[choice][1]
 
 
 def choose_source(ui: KodiUI) -> str:
@@ -591,6 +601,84 @@ def apply_active_skin_settings(payload: bytes, target_skin: str, ui: KodiUI) -> 
     ui.log("Applied {} skin setting(s) to the active skin".format(applied))
 
 
+def english_menu_preset_path() -> Path:
+    path = ADDON_ROOT / ENGLISH_MENU_PRESET_PATH
+    if not path.exists():
+        raise ImportErrorWithMessage("Bundled English menu preset is missing: {}".format(path))
+    return path
+
+
+def merge_skin_settings(existing: bytes, preset: bytes) -> bytes:
+    """Set the preset's settings inside an existing settings.xml, leaving the rest alone."""
+    root = ET.fromstring(existing) if existing.strip() else ET.Element("settings")
+    by_id = {
+        (element.attrib.get("id") or "").lower(): element for element in root.findall("setting")
+    }
+    for setting in ET.fromstring(preset).findall("setting"):
+        setting_id = setting.attrib.get("id")
+        if not setting_id:
+            continue
+        target = by_id.get(setting_id.lower())
+        if target is None:
+            target = ET.SubElement(root, "setting", {"id": setting_id})
+            by_id[setting_id.lower()] = target
+        target.set("type", setting.attrib.get("type", "string"))
+        target.text = setting.text or ""
+    indent_element(root)
+    return ET.tostring(root, encoding="utf-8")
+
+
+def apply_english_menu_entries(
+    target_skin: str, video_rewrite: Optional[VideoAddonRewrite], ui: KodiUI
+) -> str:
+    preset = read_skin_settings_payload(english_menu_preset_path())
+    if video_rewrite:
+        preset = rewrite_video_addons_in_bytes(preset, video_rewrite)
+
+    target_dir = vfs_join(SKIN_ADDON_DATA.format(target_skin))
+    target = vfs_join(target_dir, SKIN_SETTINGS_NAME)
+    ensure_vfs_dir(target_dir)
+
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    backup_dir = vfs_join(ADDON_DATA, "backups", stamp, "skin-settings", target_skin)
+    ensure_vfs_dir(backup_dir)
+
+    existing = b""
+    if vfs_exists(target):
+        copy_vfs(target, vfs_join(backup_dir, SKIN_SETTINGS_NAME))
+        existing = read_bytes_vfs(target)
+    write_bytes_vfs(target, merge_skin_settings(existing, preset))
+    # Also set them through the skin builtins, so a running Kodi does not save its
+    # old in-memory values over the file when it exits.
+    apply_active_skin_settings(preset, target_skin, ui)
+    ui.log("Set English menu entries for {}".format(target_skin))
+    return backup_dir
+
+
+def import_english_menu_entries(ui: KodiUI) -> None:
+    target_skin = get_current_skin()
+    if not target_skin or not skin_supports_skinvariables(target_skin):
+        raise ImportErrorWithMessage(
+            "The English menu entries are for Arctic Fuse 3 style skins, "
+            "and the active skin does not look like one."
+        )
+    if not ui.yesno(
+        ADDON_NAME,
+        "Target skin: {}".format(target_skin),
+        "Set the menu entries: {}.".format(ENGLISH_MENU_SUMMARY),
+        "Other skin settings and widgets stay as they are. A backup is made first.",
+    ):
+        return
+    backup_dir = apply_english_menu_entries(target_skin, None, ui)
+    ui.ok(
+        ADDON_NAME,
+        "Set the menu entries.",
+        ENGLISH_MENU_SUMMARY,
+        "Backup: {}".format(backup_dir),
+        "Reload the skin or restart Kodi so the menu rebuilds.",
+    )
+
+
 def skin_settings_family(skin_id: str) -> str:
     if is_arctic_fuse_3_skin(skin_id):
         return "af3"
@@ -637,6 +725,7 @@ def confirm_skinvariables_import(
     import_mode: str,
     include_skin_settings: bool,
     ui: KodiUI,
+    include_menu_entries: bool = False,
 ) -> bool:
     rewrite_note = "Video add-ons: unchanged"
     if video_rewrite:
@@ -650,6 +739,8 @@ def confirm_skinvariables_import(
     settings_note = ""
     if include_skin_settings:
         settings_note = " MacBook AF3 skin settings.xml will also replace the active skin settings."
+    if include_menu_entries:
+        settings_note = " The menu entries ({}) will also be set.".format(ENGLISH_MENU_SUMMARY)
     return ui.yesno(
         ADDON_NAME,
         "Source skin: {}".format(package.source_skin),

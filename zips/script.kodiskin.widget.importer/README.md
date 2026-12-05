@@ -87,6 +87,8 @@ MacBook Arctic Fuse 3 settings
 - **Overwrite matching local widget files** replaces matching Skin Shortcuts DATA/properties files or AF3 Skin Variables shortcut JSON files after a backup is made.
 - **Add onto existing local widget files** merges structurally: imported shortcut XML entries are appended when they are not already present, imported properties are added only when they do not conflict with an existing menu/id/property key, and AF3 shortcut JSON rows are appended when they are not already present.
 
+- **English AF3 menu entries only** (shown in the action list) sets only the English Fuse 3 home menu entries (TV Shows home, Movies hub 1102, Cloud Storage hub 1104) in the DutchTech Fuse 3 English skin settings, without touching widgets.
+
 Generated includes are not copied in add-on mode because they are compiled output. The local Skin Shortcuts hash is still removed, and AF3 Skin Variables rebuild is still triggered, so Kodi can rebuild from the merged data.
 
 Backups of overwritten files are stored under:

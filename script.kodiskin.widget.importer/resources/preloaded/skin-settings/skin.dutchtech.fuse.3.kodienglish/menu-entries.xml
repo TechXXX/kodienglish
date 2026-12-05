@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- English AF3 menu entries: Home = TV Shows, hub 1102 = Movies, hub 1104 = Cloud Storage.
+     Merged into the active skin settings by the Widget Importer; paths target Fen Light English. -->
+<settings>
+    <setting id="HomeSwitcher.home.Name" type="string">TV Shows</setting>
+    <setting id="HomeSwitcher.home.Shortcut.label" type="string">TV Shows</setting>
+    <setting id="HomeSwitcher.Home.Shortcut.Path" type="string">plugin://plugin.video.fenlight.kodienglish/?name=TV+Shows&amp;mode=navigator.main&amp;action=TVShowList&amp;iconImage=https%3A%2F%2Fi.imgur.com%2FR3NEEJl.png</setting>
+    <setting id="HomeSwitcher.home.Shortcut.target" type="string">videos</setting>
+    <setting id="homeswitcher.home.icon" type="string">special://skin/extras/icons/tv.png</setting>
+    <setting id="homeswitcher.home.mode" type="string">Combined</setting>
+    <setting id="HomeSwitcher.home.Shortcut.icon" type="string">image://https%3a%2f%2fi.imgur.com%2fR3NEEJl.png/</setting>
+    <setting id="HomeSwitcher.1102.Name" type="string">Movies</setting>
+    <setting id="HomeSwitcher.1102.Shortcut.label" type="string">Movies</setting>
+    <setting id="HomeSwitcher.1102.Shortcut.Path" type="string">plugin://plugin.video.fenlight.kodienglish/?name=Movies&amp;mode=navigator.main&amp;action=MovieList&amp;iconImage=https%3A%2F%2Fi.imgur.com%2FpmyCOx7.png</setting>
+    <setting id="homeswitcher.1102.shortcut.target" type="string">videos</setting>
+    <setting id="homeswitcher.1102.mode" type="string">Combined</setting>
+    <setting id="HomeSwitcher.1102.Shortcut.icon" type="string">image://https%3a%2f%2fi.imgur.com%2fpmyCOx7.png/</setting>
+    <setting id="homeswitcher.1102.toggle" type="string">true</setting>
+    <setting id="HomeSwitcher.1104.Name" type="string">Cloud Storage</setting>
+    <setting id="HomeSwitcher.1104.Shortcut.label" type="string">Cloud Storage</setting>
+    <setting id="HomeSwitcher.1104.Shortcut.Path" type="string">plugin://plugin.video.fenlight.kodienglish/?mode=torbox.tb_cloud&amp;iconImage=https%3A%2F%2Fi.imgur.com%2FMF874vS.png</setting>
+    <setting id="homeswitcher.1104.shortcut.target" type="string">videos</setting>
+    <setting id="homeswitcher.1104.icon" type="string">special://skin/extras/icons/cloud-bolt.png</setting>
+    <setting id="homeswitcher.1104.mode" type="string">Wall</setting>
+    <setting id="HomeSwitcher.1104.Shortcut.icon" type="string">image://https%3a%2f%2fi.imgur.com%2fMF874vS.png/</setting>
+    <setting id="homeswitcher.1104.toggle" type="string">true</setting>
+</settings>
