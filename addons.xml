@@ -191,7 +191,7 @@ v0.1.0
 INFO: For latest changes see Changelog within Tools of add-on.</news>
         </extension>
     </addon>
-    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1035">
+    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1036">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.module.requests" version="2.19.1" />
@@ -213,7 +213,11 @@ INFO: For latest changes see Changelog within Tools of add-on.</news>
                 <icon>resources/media/fenlight_icon.png</icon>
                 <fanart>resources/media/fenlight_fanart2.jpg</fanart>
             </assets>
-            <news>[v2.0.16.1035]:
+            <news>[v2.0.16.1036]:
+  * Add Rescrape and Select Source, and Select Source, to movie and episode context menus, and Check for Kodi Updates to movie and show menus.
+  * Put Add to favourites at the top of movie and show context menus.
+
+[v2.0.16.1035]:
   * Focus the in-progress or last-played episode when opening a show from a widget, including multi-season shows.
   * Retry failed TMDb lookups instead of hiding the show for a day, and keep real "not found" results cached.
   * Play the right episode from season packs whose file names carry audio tags such as DDP5.1; multi-episode files go last.
