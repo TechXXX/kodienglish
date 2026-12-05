@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import datetime
+import time
 from caches.meta_cache import cache_function
 from caches.lists_cache import lists_cache_object
 from modules.meta_lists import oscar_winners, years_tvshows
@@ -26,10 +27,29 @@ def movie_details(tmdb_id, api_key):
 		return get_tmdb(url).json()
 	except: return None
 
-def tvshow_details(tmdb_id, api_key):
+def _get_tmdb_json(url, keep_not_found=False):
+	# Temporary problems (timeouts, 429, 5xx) are retried and then reported as None, so callers never
+	# mistake them for "this title does not exist". With keep_not_found a real 404 returns its JSON body
+	# (status_code 34) so the caller can tell the two apart.
+	for attempt in range(3):
+		delay = 1
+		try:
+			response = get_tmdb(url)
+			if response is not None:
+				status = response.status_code
+				if status == 404 and keep_not_found: return response.json()
+				if response.ok: return response.json()
+				if status not in (429, 500, 502, 503, 504): return None
+				try: delay = min(float(response.headers.get('Retry-After', 1)), 5)
+				except: delay = 1
+		except: pass
+		if attempt < 2: time.sleep(delay)
+	return None
+
+def tvshow_details(tmdb_id, api_key, keep_not_found=False):
 	try:
 		url = '%s/tv/%s?api_key=%s&language=en&append_to_response=%s&include_image_language=en' % (base_url, tmdb_id, api_key, tvshows_append)
-		return get_tmdb(url).json()
+		return _get_tmdb_json(url, keep_not_found)
 	except: return None
 
 def episode_groups_data(tmdb_id):

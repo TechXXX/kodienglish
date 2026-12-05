@@ -92,7 +92,7 @@ class source:
 			except: return self.sources
 			for item in my_cloud_files['data']:
 				if not self._cloud_item_is_playable(item): continue
-				if not self.folder_query in clean_title(normalize(item['name'])): continue
+				if not self._title_phrase_in(self.folder_query, item['name']): continue
 				folder_id = item['id']
 				for file in item['files']:
 					if not file['short_name'].endswith(tuple(extensions)): continue
@@ -113,7 +113,7 @@ class source:
 			except: return self.sources
 			for item in my_cloud_files_usenet['data']:
 				if not self._cloud_item_is_playable(item): continue
-				if not self.folder_query in clean_title(normalize(item['name'])): continue
+				if not self._title_phrase_in(self.folder_query, item['name']): continue
 				folder_id = item['id']
 				for file in item['files']:
 					if not file['short_name'].endswith(tuple(extensions)): continue
@@ -135,7 +135,7 @@ class source:
 			except: return self.sources
 			for item in my_cloud_files_webdl['data']:
 				if not self._cloud_item_is_playable(item): continue
-				if not self.folder_query in clean_title(normalize(item['name'])): continue
+				if not self._title_phrase_in(self.folder_query, item['name']): continue
 				folder_id = item['id']
 				for file in item['files']:
 					file_name = file.get('short_name') or file.get('name') or ''
@@ -151,6 +151,19 @@ class source:
 					file['direct_debrid_link'] = 'webdl'
 					append(file)
 		except: return
+
+	def _title_phrase_in(self, query, name):
+		# Match the title only on whole words, so "Tracker" matches "Tracker.2024.S01" but not "UFC...OKQTrackers".
+		query = re.sub(r'[^a-z0-9]+', '', (query or '').lower())
+		if not query: return False
+		tokens = [i for i in re.split(r'[^a-z0-9]+', normalize(name or '').lower()) if i]
+		for start in range(len(tokens)):
+			joined = ''
+			for token in tokens[start:]:
+				joined += token
+				if joined == query: return True
+				if not query.startswith(joined): break
+		return False
 
 	def _cloud_item_is_playable(self, item):
 		if not item.get('download_finished'): return False

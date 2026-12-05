@@ -9,7 +9,7 @@ from caches.settings_cache import get_setting
 from scrapers import external, folders
 from modules import debrid, kodi_utils, settings, metadata, watched_status
 from modules.player import FenLightPlayer
-from modules.source_utils import get_cache_expiry, make_alias_dict
+from modules.source_utils import get_cache_expiry, make_alias_dict, multi_episode_span
 from modules.utils import clean_file_name, string_to_float, safe_string, remove_accents, get_datetime, append_module_to_syspath, manual_function_import, manual_module_import
 # logger = kodi_utils.logger
 
@@ -196,7 +196,40 @@ class Sources():
 			for file_type in filter_keys: results = self.special_filter(results, file_type)
 		results = self.sort_preferred_autoplay(results)
 		results = self.sort_first(results)
+		results = self.sort_multi_episode_last(results)
 		return results
+
+	def sort_multi_episode_last(self, results):
+		"""A source that is one file covering several episodes (S01E01E02, S01.e01.e02.e03) is a last resort.
+
+		Playback starts at its first episode, so every
+		other source, in its existing order, comes first. A range in a torrent name
+		(S01E01-E08) is a pack of separate files and keeps its place. So does a file
+		whose extra episodes TMDB does not list: there TMDB counts the file as this one
+		episode (Abbott Elementary S03E01 "Career Day (1) / Career Day (2)" has no E02).
+		"""
+		if self.media_type != 'episode' or not results: return results
+		try:
+			listed = getattr(self, 'season_episode_numbers', None) or set()
+			season, episode = self.get_season(), self.get_episode()
+
+			def last_resort(item):
+				span = multi_episode_span(item.get('name') or '', release=True)
+				if not span: return False
+				span_season, first, last = span
+				if listed and span_season == season and first == episode and not any(e in listed for e in range(first + 1, last + 1)):
+					return False
+				return True
+			multi = [i for i in results if last_resort(i)]
+			kept = [i for i in results if not i in multi and multi_episode_span(i.get('name') or '', release=True)]
+			if kept:
+				kodi_utils.logger('Fen Light English', 'Multi-episode sources kept in place: TMDB lists them as one episode | count=%s | names=%s' % (
+					len(kept), ' | '.join((i.get('name') or '')[:80] for i in kept[:5])))
+			if not multi: return results
+			kodi_utils.logger('Fen Light English', 'Multi-episode sources moved last | count=%s | names=%s' % (
+				len(multi), ' | '.join((i.get('name') or '')[:80] for i in multi[:5])))
+			return [i for i in results if not i in multi] + multi
+		except: return results
 
 	def sort_results(self, results):
 		for item in results:
@@ -445,6 +478,7 @@ class Sources():
 		results = self.sort_results(self.orig_results)
 		results = self.sort_preferred_autoplay(results)
 		results = self.sort_first(results)
+		results = self.sort_multi_episode_last(results)
 		return self.play_source(results)
 
 	def _no_results(self):
@@ -520,6 +554,7 @@ class Sources():
 			try:
 				self.meta = metadata.tvshow_meta('tmdb_id', self.tmdb_id, tmdb_api_key(), mpaa_region(), get_datetime())
 				episodes_data = metadata.episodes_meta(self.season, self.meta)
+				self.season_episode_numbers = set(i['episode'] for i in episodes_data)
 				episode_data = [i for i in episodes_data if i['episode'] == self.episode][0]
 				ep_thumb = episode_data.get('thumb', None) or self.meta.get('fanart') or ''
 				episode_type = episode_data.get('episode_type', '')
@@ -749,7 +784,14 @@ class Sources():
 					player.stop()
 					return True
 				else:
-					while player.isPlayingVideo(): sleep(100)
+					remaining_at_stop = None
+					while player.isPlayingVideo():
+						try: remaining_at_stop = max(0, total_time - player.getTime())
+						except: pass
+						sleep(100)
+					if remaining_at_stop is None or remaining_at_stop > 5:
+						kodi_utils.logger('Fen Light English', 'Next episode after-close canceled because playback stopped early | remaining=%s' % remaining_at_stop)
+						return False
 					self._make_resolve_dialog()
 					return True
 			else: return False

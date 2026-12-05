@@ -3,7 +3,7 @@ from threading import Thread
 from urllib.parse import quote, urlencode
 from caches.settings_cache import get_setting, set_setting
 from caches.main_cache import cache_object
-from modules.source_utils import supported_video_extensions, seas_ep_filter, EXTRAS
+from modules.source_utils import supported_video_extensions, seas_ep_filter, is_multi_episode, EXTRAS
 from modules.kodi_utils import make_session, kodi_dialog, ok_dialog, notification, confirm_dialog, sleep, logger
 
 base_url = 'https://api.torbox.app/v1/api/'
@@ -117,10 +117,17 @@ class TorBoxAPI:
 		return self._post(remove_webdl, json=data)
 
 	def unrestrict_link(self, file_id):
+		self.last_unrestrict_error = None
 		torrent_id, file_id = file_id.split(',')
 		data = {'token': self.token, 'torrent_id': torrent_id, 'file_id': file_id}
-		try: return self._get(download, data=data)['data']
-		except: return None
+		try:
+			response = self._get(download, data=data)
+			url = response.get('data') if isinstance(response, dict) else None
+			if not url: self.last_unrestrict_error = self._resolve_error(response)
+			return url or None
+		except Exception as e:
+			self.last_unrestrict_error = 'exception=%s' % self._log_safe(repr(e))
+			return None
 
 	def unrestrict_usenet(self, file_id):
 		usenet_id, file_id = file_id.split(',')
@@ -188,6 +195,8 @@ class TorBoxAPI:
 			if season:
 				pre_filter_count = len(selected_files)
 				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'])]
+				# A single-episode file beats a bigger multi-episode one (it starts at an earlier episode).
+				selected_files.sort(key=lambda k: is_multi_episode(k['filename']))
 				if not selected_files:
 					logger('Fen Light English', 'TorBox Usenet Search resolve failed | reason=episode_filter | usenet_id=%s | before=%s | target=S%02dE%02d' % (
 						usenet_id, pre_filter_count, int(season), int(episode)))
@@ -230,22 +239,77 @@ class TorBoxAPI:
 			sleep(1000)
 		return []
 
+	def _resolve_error(self, response):
+		# Short, token-free description of a failed TorBox reply for the log.
+		if not isinstance(response, dict): return 'reply=%s' % type(response).__name__
+		parts = ['%s=%s' % (key, response.get(key)) for key in ('error', 'detail') if response.get(key)]
+		data = response.get('data')
+		if isinstance(data, dict):
+			parts += ['%s=%s' % (key, data.get(key)) for key in ('download_state', 'download_finished', 'download_present') if key in data]
+		return self._log_safe(' '.join(parts) or 'success=%s' % response.get('success'))
+
+	def _log_safe(self, text):
+		text = str(text)
+		if self.token and self.token != 'empty_setting': text = text.replace(self.token, '***')
+		return text[:300]
+
+	def _log_resolve_failure(self, step, torrent_id, info_hash, title, reason):
+		logger('Fen Light English', 'TorBox resolve failed | step=%s | torrent_id=%s | hash=%s | title=%s | %s' % (
+			step, torrent_id, info_hash, title, reason))
+
+	def _torrent_files_with_retry(self, torrent_id, attempts=3, delay=700):
+		# Right after createtorrent TorBox can briefly answer without the file list, even for cached torrents.
+		reason = None
+		for attempt in range(1, attempts + 1):
+			try:
+				response = self.torrent_info(torrent_id)
+				data = response.get('data') if isinstance(response, dict) else None
+				files = data.get('files') if isinstance(data, dict) else None
+				if files: return files, attempt, None
+				reason = self._resolve_error(response) if not (isinstance(response, dict) and response.get('success')) \
+						 else 'no_files_yet %s' % self._resolve_error(response)
+			except Exception as e: reason = 'exception=%s' % self._log_safe(repr(e))
+			if attempt < attempts: sleep(delay)
+		return None, attempts, reason
+
+	def _unrestrict_with_retry(self, file_key, attempts=2, delay=700):
+		reason = None
+		for attempt in range(1, attempts + 1):
+			self.last_unrestrict_error = None
+			url = self.unrestrict_link(file_key)
+			if url: return url, attempt, None
+			reason = getattr(self, 'last_unrestrict_error', None) or 'no_link'
+			if attempt < attempts: sleep(delay)
+		return None, attempts, reason
+
 	def resolve_magnet(self, magnet_url, info_hash, store_to_cloud, title, season, episode):
+		step = 'start'
 		try:
 			file_url, match, torrent_id = None, False, None
 			extensions = supported_video_extensions()
 			extras_filtering_list = tuple(i for i in EXTRAS if not i in title.lower())
+			step = 'add_magnet'
 			torrent = self.add_magnet(magnet_url)
-			if not torrent['success']: return None
+			if not isinstance(torrent, dict) or not torrent.get('success'):
+				self._log_resolve_failure(step, None, info_hash, title, self._resolve_error(torrent))
+				return None
 			torrent_id = torrent['data']['torrent_id']
-			torrent_files = self.torrent_info(torrent_id)
+			step = 'torrent_info'
+			torrent_files, attempts, reason = self._torrent_files_with_retry(torrent_id)
+			if torrent_files is None:
+				self._log_resolve_failure(step, torrent_id, info_hash, title, 'attempts=%s | %s' % (attempts, reason))
+				return None
+			if attempts > 1: logger('Fen Light English', 'TorBox resolve file list ready after retry | torrent_id=%s | attempts=%s' % (torrent_id, attempts))
+			step = 'select_file'
 			selected_files = [{'url': '%d,%d' % (torrent_id, item['id']), 'filename': item['short_name'], 'size': item['size']} \
-							for item in torrent_files['data']['files'] if item['short_name'].lower().endswith(tuple(extensions))]
+							for item in torrent_files if item['short_name'].lower().endswith(tuple(extensions))]
 			if not selected_files:
 				logger('Fen Light English', 'TorBox resolve rejected transfer | reason=no_video_files | torrent_id=%s | title=%s' % (torrent_id, title))
 				return None
 			if season:
 				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'])]
+				# A single-episode file beats a bigger multi-episode one (it starts at an earlier episode).
+				selected_files.sort(key=lambda k: is_multi_episode(k['filename']))
 			else:
 				if self._m2ts_check(selected_files):
 					logger('Fen Light English', 'TorBox resolve rejected transfer | reason=m2ts_folder | torrent_id=%s | title=%s' % (torrent_id, title))
@@ -256,10 +320,16 @@ class TorBoxAPI:
 				logger('Fen Light English', 'TorBox resolve rejected transfer | reason=media_filter | torrent_id=%s | title=%s' % (torrent_id, title))
 				return None
 			file_key = selected_files[0]['url']
-			file_url = self.unrestrict_link(file_key)
+			step = 'requestdl'
+			file_url, attempts, reason = self._unrestrict_with_retry(file_key)
+			if not file_url:
+				self._log_resolve_failure(step, torrent_id, info_hash, title, 'attempts=%s | %s' % (attempts, reason))
+				return None
+			if attempts > 1: logger('Fen Light English', 'TorBox resolve download link ready after retry | torrent_id=%s | attempts=%s' % (torrent_id, attempts))
 			if store_to_cloud and file_url: logger('Fen Light English', 'TorBox resolve keeping transfer alive | torrent_id=%s | title=%s | success=True' % (torrent_id, title))
 			return file_url
-		except:
+		except Exception as e:
+			self._log_resolve_failure(step, torrent_id, info_hash, title, 'exception=%s' % self._log_safe(repr(e)))
 			return None
 		finally:
 			if torrent_id and (not store_to_cloud or not file_url): Thread(target=self.delete_torrent, args=(torrent_id,)).start()
@@ -307,6 +377,15 @@ class TorBoxAPI:
 		set_setting('tb.token', 'empty_setting')
 		set_setting('tb.enabled', 'false')
 		notification('TorBox Authorization Reset', 3000)
+
+	def clear_user_cloud_cache(self):
+		try:
+			from caches.base_cache import connect_database
+			dbcon = connect_database('maincache_db')
+			dbcon.execute("""DELETE FROM maincache WHERE id LIKE ?""", ('tb_user_cloud%',))
+			dbcon.close()
+			return True
+		except: return False
 
 	def clear_cache(self, clear_hashes=True):
 		try:

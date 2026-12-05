@@ -3,7 +3,7 @@ import sys
 from modules import kodi_utils, settings
 from modules.metadata import tvshow_meta
 from modules.utils import get_datetime, adjust_premiered_date, make_thread_list
-from modules.watched_status import get_database, watched_info_season, get_watched_status_season, get_progress_status_season
+from modules.watched_status import get_database, watched_info_season, get_watched_status_season, get_progress_status_season, get_bookmarks_all_episode
 # logger = kodi_utils.logger
 
 poster_empty, fanart_empty, xbmc_actor, set_category, home = kodi_utils.empty_poster, kodi_utils.addon_fanart(), kodi_utils.xbmc_actor, kodi_utils.set_category, kodi_utils.home
@@ -13,6 +13,27 @@ watched_indicators_info, widget_hide_watched, show_specials, mpaa_region = setti
 string, run_plugin, unaired_label, tmdb_poster = str, 'RunPlugin(%s)', '[COLOR red][I]%s[/I][/COLOR]', 'https://image.tmdb.org/t/p/w780%s'
 view_mode, content_type = 'view.seasons', 'seasons'
 season_name_str = 'Season %s'
+
+def _focus_continue_episode(params, tmdb_id, season_data):
+	try:
+		target_season, target_episode = int(params['focus_season']), int(params['focus_episode'])
+		season_index = next(i for i, item in enumerate(season_data) if item['season_number'] == target_season)
+	except (KeyError, TypeError, ValueError, StopIteration): return
+	if target_episode < 1: return
+	episode_index = target_episode - 1
+	# The skin lists are not focusable right after the folder opens, so keep retrying until the focus has landed.
+	for _ in range(150):
+		path = kodi_utils.get_infolabel('Container.FolderPath')
+		if ('mode=build_season_list' in path and 'tmdb_id=%s' % tmdb_id in path
+				and kodi_utils.get_visibility('Control.IsVisible(521)')
+				and kodi_utils.get_infolabel('Container(521).NumItems')):
+			if kodi_utils.get_infolabel('Container(521).ListItem.Season') != str(target_season):
+				kodi_utils.execute_builtin('SetFocus(521,%d,absolute)' % season_index)
+			elif kodi_utils.get_infolabel('Container(531).ListItemAbsolute(%d).Episode' % episode_index) == str(target_episode):
+				if (kodi_utils.get_visibility('Control.HasFocus(531)')
+						and kodi_utils.get_infolabel('Container(531).ListItem.Episode') == str(target_episode)): return
+				kodi_utils.execute_builtin('SetFocus(531,%d,absolute)' % episode_index)
+		kodi_utils.sleep(100)
 
 def build_season_list(params):
 	def _process():
@@ -100,7 +121,13 @@ def build_season_list(params):
 	else:
 		season_data = [i for i in season_data if not i['season_number'] == 0]
 		season_data.sort(key=lambda k: k['season_number'])
-	watched_info = watched_info_season(tmdb_id, get_database(watched_indicators))
+	watched_db = get_database(watched_indicators)
+	watched_info = watched_info_season(tmdb_id, watched_db)
+	focus_params = params
+	if (meta_get('total_aired_eps') and not any(watched_info.values())
+			and 'focus_season' not in params and 'focus_episode' not in params
+			and not any(get_bookmarks_all_episode(tmdb_id, total_seasons, watched_db).values())):
+		focus_params = dict(params, focus_season=1, focus_episode=1)
 	list_items = list(list(_process()))
 	if custom_order is not None: return (list_items[0], custom_order)
 	add_items(handle, list_items)
@@ -109,6 +136,7 @@ def build_season_list(params):
 	set_category(handle, category_name)
 	end_directory(handle, cacheToDisc=False if is_external else True)
 	set_view_mode(view_mode, content_type, is_external)
+	_focus_continue_episode(focus_params, tmdb_id, season_data)
 
 def single_seasons(seasons_list):
 	def _process(item): season_results_append(build_season_list(item))
