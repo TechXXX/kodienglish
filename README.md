@@ -108,7 +108,7 @@ Current source-tree versions:
   It now supports the dedicated next-episode OSD action for Fen playback and
   hides that action when Fen confirms there is no next aired episode, while
   routing the button to Fen Light English when English playback is active.
-- `skin.dutchtech.fuse.3.kodienglish` `3.2.9.1015`
+- `skin.dutchtech.fuse.3.kodienglish` `3.2.9.1016`
   Kodi English fork of the latest Arctic Fuse 3 `v3.2.9` release with a
   separate addon id and KodiEnglish patched TMDb Helper routing. It is now
   kept intentionally in lockstep with `/Users/kalter/Documents/CODEX/kodirepo/skin.dutchtech.fuse.3`,
@@ -117,7 +117,10 @@ Current source-tree versions:
   Texture Maker, the KodiEnglish patched TMDb Helper, weather icons, studio
   icons, the Roboto CJK font resource, and the bundled virtual keyboard
   autocomplete helper. It now also keeps category selector labels static when
-  unfocused and scrolls only the focused row.
+  unfocused and scrolls only the focused row. It also fixes the plain blur
+  background path, resumes combined-view episodes with the play action, drops
+  the dark panel behind the main-menu submenu and skips to the next Fen Light
+  episode from the OSD.
 - `repository.kodienglish`
   The repository addon Kodi installs first.
 
