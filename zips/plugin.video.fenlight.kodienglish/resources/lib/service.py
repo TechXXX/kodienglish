@@ -60,6 +60,7 @@ class OnUpdateChanges:
 				('refresh_addon_keys', self.refresh_addon_keys),
 				('enable_torbox_cloud_search', self.enable_torbox_cloud_search),
 				('rollback_magneto_external_scraper', self.rollback_magneto_external_scraper),
+				('enable_cocoscrapers_external_scraper', self.enable_cocoscrapers_external_scraper),
 			)
 			for setting_id, migration in migrations:
 				update_setting_id = 'updatechecks.%s' % setting_id
@@ -124,6 +125,21 @@ class OnUpdateChanges:
 		set_setting('external_scraper.name', coco_addon.getAddonInfo('name') or 'CocoScrapers Module')
 		set_setting('provider.external', 'true')
 		logger('Fen Light', 'External scraper rolled back from Magneto to CocoScrapers for Fen Light English.')
+
+	def enable_cocoscrapers_external_scraper(self):
+		from caches.settings_cache import get_setting, set_setting
+		current_module = get_setting('fenlight.external_scraper.module', '')
+		if current_module not in ('', 'empty_setting', 'script.module.magneto'): return
+		try:
+			import xbmcaddon
+			coco_addon = xbmcaddon.Addon('script.module.cocoscrapers')
+		except Exception as e:
+			logger('Fen Light', 'CocoScrapers not enabled as external scraper; CocoScrapers unavailable: %s' % str(e))
+			return
+		set_setting('external_scraper.module', 'script.module.cocoscrapers')
+		set_setting('external_scraper.name', coco_addon.getAddonInfo('name') or 'CocoScrapers Module')
+		set_setting('provider.external', 'true')
+		logger('Fen Light', 'CocoScrapers set as the external scraper for Fen Light English.')
 
 class CustomFonts:
 	def run(self):
