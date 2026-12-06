@@ -1,0 +1,20 @@
+<settings version="2">
+    <setting id="lookandfeel.skin">skin.dutchtech.fuse.3.kodienglish</setting>
+    <setting id="filelists.showparentdiritems">false</setting>
+    <setting id="filelists.showhidden">true</setting>
+    <setting id="filelists.allowfiledeletion">true</setting>
+    <setting id="myvideos.playaction">2</setting>
+    <setting id="locale.audiolanguage">English</setting>
+    <setting id="locale.subtitlelanguage">English</setting>
+    <setting id="subtitles.align">0</setting>
+    <setting id="subtitles.pauseonsearch">false</setting>
+    <setting id="services.webserver">true</setting>
+    <setting id="services.esenabled">true</setting>
+    <setting id="services.esallinterfaces">true</setting>
+    <setting id="services.wsdiscovery">false</setting>
+    <setting id="audiooutput.guisoundmode">0</setting>
+    <setting id="general.addonnotifications">true</setting>
+    <setting id="addons.unknownsources">true</setting>
+    <setting id="general.addonupdates">0</setting>
+    <setting id="addons.updatemode">1</setting>
+</settings>

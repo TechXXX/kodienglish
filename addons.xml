@@ -25,25 +25,31 @@
             </assets>
         </extension>
     </addon>
-    <addon id="plugin.program.famyt" name="Kodi Setup Kit" version="0.9.26" provider-name="DutchTech">
+    <addon id="plugin.program.famyt" name="Kodi English Setup Kit" version="0.9.27" provider-name="DutchTech">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
-            <import addon="script.kodiskin.widget.importer" version="0.1.19" />
+            <import addon="script.kodiskin.widget.importer" version="0.1.22" />
         </requires>
         <extension point="xbmc.python.pluginsource" library="plugin.py">
             <provides>executable</provides>
         </extension>
         <extension point="xbmc.addon.metadata">
-            <summary lang="en_GB">Kodi setup helper</summary>
-            <description lang="en_GB">Setup kit for a configured family Kodi environment. Contains no credentials.</description>
+            <summary lang="en_GB">Kodi English setup helper</summary>
+            <description lang="en_GB">Setup kit for the Kodi English repository: English sources, Fen Light English settings, CocoScrapers filters, keymaps and favourites. Contains no credentials.</description>
             <assets>
                 <icon>resources/icon.png</icon>
                 <fanart>resources/fanart.jpg</fanart>
             </assets>
             <platform>all</platform>
             <license>MIT</license>
-            <source>https://github.com/TechXXX/kodirepo</source>
-            <news>v0.9.26
+            <source>https://github.com/TechXXX/kodienglish</source>
+            <news>v0.9.27
+- Make the Setup Kit fully English: English sources, Fen Light, GUI and skin presets, named Kodi English
+- Restoring GUI and skin settings now merges into the existing settings instead of replacing them
+- Add the OpenSubtitles login step for a4kSubtitles English to Install everything
+- Remove the Dutch-only a4kSubtitles, YouTube and AI steps
+
+v0.9.26
 - Give the English language file a valid header so Kodi no longer logs a PO header error on every start
 
 v0.9.25
@@ -884,6 +890,30 @@ v0.1.1
 
 v0.1.0
 - Initial log uploader with manual uploads, startup uploads, error-triggered uploads, redaction, and a stdlib VPS receiver.</news>
+        </extension>
+    </addon>
+    <addon id="service.subtitles.a4ksubtitles.kodienglish" name="a4kSubtitles English" version="3.23.72.1002" provider-name="DutchTech">
+        <requires>
+            <import addon="script.module.requests" />
+            <import addon="vfs.libarchive" optional="true" />
+        </requires>
+        <extension point="xbmc.subtitle.module" library="main.py" />
+        <extension point="xbmc.addon.metadata">
+            <summary lang="en">a4kSubtitles English - plain subtitle search and download</summary>
+            <description lang="en">Searches OpenSubtitles first and falls back to BSPlayer when OpenSubtitles finds nothing, then downloads the subtitle you pick, using the languages set in Kodi (English for Kodi English). This is a lean build: no background service, no AI translation and no automatic selection.</description>
+            <platform>all</platform>
+            <reuselanguageinvoker>true</reuselanguageinvoker>
+            <license>MIT License</license>
+            <website>https://github.com/newt-sc/a4kSubtitles</website>
+            <source>https://github.com/newt-sc/a4kSubtitles</source>
+            <assets>
+                <icon>icon.png</icon>
+            </assets>
+            <news>[v3.23.72.1002]:
+  * Only OpenSubtitles (needs an account) and BSPlayer are kept. BSPlayer is searched only when OpenSubtitles returns nothing. Removed Podnadpisi, SubDL, Addic7ed and SubSource.
+
+[v3.23.72.1001]:
+  * First Kodi English release: the a4kSubtitles search and download code only. Left out the playback service, AI translation, automatic subtitle selection and timing sync, and the Fen Light selector hooks.</news>
         </extension>
     </addon>
     <addon id="skin.arctic.fuse.2.patched.kodienglish" name="Arctic Fuse 3 Patched" provider-name="DutchTech" version="2.12.11.1001">

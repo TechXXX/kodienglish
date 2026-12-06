@@ -1,72 +1,51 @@
-# Kodi Setup Kit
+# Kodi English Setup Kit
 
-Private setup helper for a configured family Kodi environment.
+Setup helper for the Kodi English repository (`repository.kodienglish`).
 
-This package contains no credentials. It is intended only for the private
-family setup it was built for and is not useful without the matching private
-access details.
+This package contains no credentials. Secrets (TorBox key, Gemini keys and the
+Kodi webserver login) are fetched from a private bridge after you enter the
+setup password.
 
-Bundled profile presets include GUI settings, skin settings, Fen Light settings,
-a4kSubtitles settings, keymaps, Kodi sources, and default favourites.
-
-The first screen separates the curated `Install everything` flow from
-`Optional setup (not included)`, and keeps individual included actions in the
-`Included in Install everything (manual re-run)` folder. This makes it safe to
-see what remains after the main setup without accidentally re-running a preset.
-Private Kodi webserver credentials are supplied by the bridge, not bundled in
-the GUI preset.
-
-Operational notes are kept outside the public repository.
+Everything bundled here is English: the presets target Fen Light English
+(`plugin.video.fenlight.kodienglish`), the Kodi English Fuse 3 and Arctic
+Horizon 2 English skins, and the English CocoScrapers setup. Nothing in this
+add-on is shared with, or depends on, the Dutch repository.
 
 ## What It Does
 
-Kodi Setup Kit installs a repeatable family profile setup:
-
-- YouTube API key, OAuth client ID, and OAuth client secret from the private
-  Vercel bridge
-- TorBox API key and AIOStreams manifest URL for detected Fen Light variants
-- Gemini API keys for Fen Light AI Search
-- a4kSubtitles Patched preset plus OpenSubtitles and AI credentials
+- Kodi sources for the English repository, CocoScrapers, Fen Light and
+  jurialmunkey (no personal network shares)
+- Fen Light English settings preset (English TMDb, downloads under
+  `plugin.video.fenlight.kodienglish`); existing Trakt and debrid logins are kept
+- TorBox API key and AIOStreams manifest URL for Fen Light English
+- OpenSubtitles login for a4kSubtitles English (from the private bridge, never stored in the package)
 - Cocoscrapers undesirable filters
-- Kodi `advancedsettings.xml` network settings
-- Kodi webserver credentials from the private Vercel bridge
-- bundled `sources.xml`, GUI settings, skin settings, Fen Light settings, and
-  keymaps
-- bundled `favourites.xml`, merged into the live profile without removing
-  existing favourites
+- Kodi `advancedsettings.xml` network settings and webserver credentials
+- keymaps (including Quick Rescrape English) and default favourites, merged into
+  the live profile without removing existing favourites
+- English GUI settings preset and English skin settings presets (manual restore,
+  not part of `Install everything`)
 - maintenance utilities such as thumbnail cache cleanup and debug bundle export
 
 ## Install Everything Order
 
-`Install everything` is the curated setup flow:
-
 1. Kodi sources
 2. Fen Light settings preset
-3. a4kSubtitles settings preset
-4. YouTube credentials
-5. TorBox API key and Manifest URL
-6. a4kSubtitles credentials
-7. Cocoscrapers filters
-8. Kodi network/webserver settings
-9. Kodi keymaps
-10. Default favourites
+3. TorBox API key and Manifest URL
+4. OpenSubtitles login for a4kSubtitles
+5. Cocoscrapers filters
+6. Kodi network/webserver settings
+7. Kodi keymaps
+8. Default favourites
 
-Fen Light Gemini AI Search keys and KodiSkin Widget Importer are in `Optional
-setup (not included)`. The individual actions bundled by `Install everything`
-are available only as manual re-runs in their own folder.
+Fen Light Gemini AI Search keys and the KodiSkin Widget Importer are in
+`Optional setup (not included)`. The individual steps are available as manual
+re-runs in their own folder.
 
-The order matters. Fen Light settings can wipe TorBox values if restored after
-TorBox, and the sanitized a4k preset can wipe a4k credentials if restored after
-the credential step. `Install everything` already runs the safe order.
+The order matters: Fen Light settings can wipe TorBox values if restored after
+TorBox, so `Install everything` runs the safe order.
 
 ## Secrets
 
-Secrets come from `famyt-vercel`, not this repository. Keep bundled presets
-sanitized. The GUI preset may enable the webserver and authentication, but the
-username/password must come from the bridge.
-
-## Full Handover
-
-Read the repository-level `KODI_SETUP_KIT_HANDOVER.md` and the main repo
-handover for the detailed architecture, Vercel contract, publishing flow,
-live-testing paths, and troubleshooting notes.
+Secrets come from the private bridge, not this repository. Keep bundled presets
+sanitized.

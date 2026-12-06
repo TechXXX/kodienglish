@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <settings>
-  <category label="Kodi Setup Kit">
+  <category label="Kodi English Setup Kit">
     <setting id="api_url" type="text" label="Setup service URL" default="https://famyt-vercel.vercel.app/api/youtube-keys"/>
     <setting id="last_install" type="text" label="Last install cache" default="" visible="false"/>
-    <setting id="last_youtube_install" type="text" label="Last YouTube install cache" default="" visible="false"/>
     <setting id="last_torbox_install" type="text" label="Last TorBox install cache" default="" visible="false"/>
     <setting id="last_fenlight_gemini_install" type="text" label="Last Fen Light Gemini install cache" default="" visible="false"/>
     <setting id="last_a4ksubtitles_install" type="text" label="Last a4kSubtitles install cache" default="" visible="false"/>

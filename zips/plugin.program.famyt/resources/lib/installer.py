@@ -21,10 +21,6 @@ import xbmcvfs
 
 ADDON_ID = "plugin.program.famyt"
 WIDGET_IMPORTER_ADDON_ID = "script.kodiskin.widget.importer"
-YOUTUBE_ADDON_ID = "plugin.video.youtube"
-YOUTUBE_DATA_PATH = "special://profile/addon_data/plugin.video.youtube"
-API_KEYS_FILENAME = "api_keys.json"
-CLIENT_ID_SUFFIX = ".apps.googleusercontent.com"
 ADVANCEDSETTINGS_PATH = "special://profile/advancedsettings.xml"
 KEYMAPS_SOURCE_DIR = os.path.join("resources", "keymaps")
 KEYMAPS_TARGET_PATH = "special://profile/keymaps"
@@ -66,7 +62,7 @@ SOURCES_DOWNLOAD_MAX_BYTES = 2 * 1024 * 1024
 FAVOURITES_PATH = "special://profile/favourites.xml"
 FAVOURITES_BACKUP_DIR = os.path.join("backups", "favourites")
 FAVOURITES_BUILTIN_PATH = os.path.join("resources", "favourites", "favourites.xml")
-INSTALL_ALL_PRESET_ID = "macbook"
+INSTALL_ALL_PRESET_ID = "english"
 PRESET_MANIFEST_FILENAME = "preset.json"
 SKIN_SETTINGS_SOURCE_DIR = os.path.join("resources", "skinsettings")
 SKIN_SETTINGS_BUILTIN_PRESETS_DIR = os.path.join("resources", "skinsettings", "presets")
@@ -74,38 +70,23 @@ SKIN_SETTINGS_SAVED_PRESETS_DIR = os.path.join("presets", "skinsettings")
 SKIN_SETTINGS_BACKUP_DIR = os.path.join("backups", "skinsettings")
 SKIN_SETTINGS_DOWNLOAD_MAX_BYTES = 5 * 1024 * 1024
 SKIN_SETTINGS_ADDONS = (
-    ("skin.dutchtech.fuse.3", "DutchTech Fuse 3", "skin.dutchtech.fuse.3"),
     (
         "skin.dutchtech.fuse.3.kodienglish",
         "Kodi English Fuse 3",
-        "skin.dutchtech.fuse.3",
-    ),
-    (
-        "skin.arctic.horizon.2.patched",
-        "Arctic Horizon 2 Patched",
-        "skin.arctic.horizon.2.patched",
+        "skin.dutchtech.fuse.3.kodienglish",
     ),
     (
         "skin.arctic.horizon.2.patched.kodienglish",
         "Arctic Horizon 2 Patched English",
-        "skin.arctic.horizon.2.patched",
-    ),
-    (
-        "skin.arctic.horizon.2.1",
-        "Arctic Horizon 2.1",
-        "skin.arctic.horizon.2.patched",
+        "skin.arctic.horizon.2.patched.kodienglish",
     ),
 )
 
 FENLIGHT_ADDON_IDS = (
-    "plugin.video.fenlight",
-    "plugin.video.fenlight.patched",
     "plugin.video.fenlight.kodienglish",
 )
 FENLIGHT_ADDON_LABELS = {
-    "plugin.video.fenlight": "Fen Light",
-    "plugin.video.fenlight.patched": "Fen Light Patched",
-    "plugin.video.fenlight.kodienglish": "Fen Light KodiEnglish",
+    "plugin.video.fenlight.kodienglish": "Fen Light English",
 }
 FENLIGHT_SETTINGS_DB = os.path.join("databases", "settings.db")
 FENLIGHT_SETTINGS_XML = "settings.xml"
@@ -124,16 +105,8 @@ FENLIGHT_GEMINI_SETTING_IDS = ("gemini_api", "gemini_api_2", "gemini_api_3")
 FENLIGHT_PRESERVE_SETTING_PREFIXES = ("trakt.", "rd.", "pm.", "ad.", "ed.", "tb.")
 FENLIGHT_PRESERVE_SETTING_IDS = ("omdb_api",)
 A4KSUBTITLES_ADDON_IDS = (
-    "service.subtitles.a4ksubtitles.patched",
+    "service.subtitles.a4ksubtitles.kodienglish",
 )
-A4KSUBTITLES_ADDON_LABELS = {
-    "service.subtitles.a4ksubtitles.patched": "a4kSubtitles Patched",
-}
-A4KSUBTITLES_AI_MODEL = "gpt-4.1-mini-2025-04-14"
-A4KSUBTITLES_SETTINGS_XML = "settings.xml"
-A4KSUBTITLES_BUILTIN_PRESETS_DIR = os.path.join("resources", "a4ksubtitlessettings", "presets")
-A4KSUBTITLES_SAVED_PRESETS_DIR = os.path.join("presets", "a4ksubtitlessettings")
-A4KSUBTITLES_BACKUP_DIR = os.path.join("backups", "a4ksubtitlessettings")
 COCOSCRAPERS_ADDON_IDS = (
     "script.module.cocoscrapers",
 )
@@ -145,17 +118,13 @@ COCOSCRAPERS_USER_UNDESIRABLES = (
     ".rus.",
     ".ukr.",
 )
-COCOSCRAPERS_DISABLED_DEFAULT_UNDESIRABLES = (
-    "dutchreleaseteam",
-)
+COCOSCRAPERS_DISABLED_DEFAULT_UNDESIRABLES = ()
 
 INSTALL_ALL_MENU_ITEMS = (
     ("[ALL] Kodi sources (manual re-run)", "install_sources"),
     ("[ALL] Fen Light settings preset (manual re-run)", "install_fenlightsettings"),
-    ("[ALL] a4kSubtitles settings preset (manual re-run)", "install_a4ksubtitlessettings_preset"),
-    ("[ALL] YouTube credentials (manual re-run)", "install_youtube"),
     ("[ALL] TorBox API key and Manifest URL (manual re-run)", "install_torbox"),
-    ("[ALL] a4kSubtitles credentials (manual re-run)", "install_a4ksubtitles"),
+    ("[ALL] OpenSubtitles login for a4kSubtitles (manual re-run)", "install_a4ksubtitles"),
     ("[ALL] Cocoscrapers filters (manual re-run)", "install_cocoscrapers"),
     ("[ALL] Kodi network/webserver settings (manual re-run)", "install_advanced_network"),
     ("[ALL] Kodi keymaps (manual re-run)", "install_keymaps"),
@@ -172,7 +141,6 @@ MAINTENANCE_MENU_ITEMS = (
     ("Kodi GUI settings", "menu_guisettings", True),
     ("Kodi sources", "menu_sources", True),
     ("Fen Light settings", "menu_fenlightsettings", True),
-    ("a4kSubtitles backup/restore", "menu_a4ksubtitlessettings", True),
     ("Skin settings", "menu_skinsettings", True),
 )
 
@@ -209,13 +177,6 @@ FENLIGHTSETTINGS_MENU_ITEMS = (
     ("Restore Fen Light settings preset", "restore_fenlightsettings_builtin"),
 )
 
-A4KSUBTITLESSETTINGS_MENU_ITEMS = (
-    ("Back up a4kSubtitles settings", "backup_a4ksubtitlessettings"),
-    ("Save current a4kSubtitles settings as preset", "save_a4ksubtitlessettings_preset"),
-    ("Rename a4kSubtitles settings preset", "rename_a4ksubtitlessettings_preset"),
-    ("Delete a4kSubtitles settings preset", "delete_a4ksubtitlessettings_preset"),
-    ("Restore a4kSubtitles settings preset", "restore_a4ksubtitlessettings_builtin"),
-)
 
 SKINSETTINGS_MENU_ITEMS = (
     ("Back up skin settings", "backup_skinsettings"),
@@ -244,7 +205,7 @@ def _addon():
 
 
 def _log(message, level=xbmc.LOGINFO):
-    xbmc.log("[Kodi Setup Kit] %s" % message, level)
+    xbmc.log("[Kodi English Setup Kit] %s" % message, level)
 
 
 def _translate_path(path):
@@ -277,7 +238,7 @@ def _set_timestamp(addon, key, touch_last_install=False):
     return now
 
 
-def _notify(message, heading="Kodi Setup Kit", icon=xbmcgui.NOTIFICATION_INFO, ms=5000):
+def _notify(message, heading="Kodi English Setup Kit", icon=xbmcgui.NOTIFICATION_INFO, ms=5000):
     xbmcgui.Dialog().notification(heading, message, icon, ms)
 
 
@@ -334,7 +295,7 @@ def _menu_url(action):
 def _show_menu(items=MENU_ITEMS):
     handle = _plugin_handle()
     if handle < 0:
-        xbmcgui.Dialog().ok("Kodi Setup Kit", "Open Kodi Setup Kit from Kodi's program add-ons menu.")
+        xbmcgui.Dialog().ok("Kodi English Setup Kit", "Open Kodi English Setup Kit from Kodi's program add-ons menu.")
         return
 
     import xbmcplugin
@@ -356,7 +317,7 @@ def _prompt_password():
     dialog = xbmcgui.Dialog()
     hidden_option = getattr(xbmcgui, "ALPHANUM_HIDE_INPUT", 0)
     return dialog.input(
-        "Kodi Setup Kit password",
+        "Kodi English Setup Kit password",
         type=getattr(xbmcgui, "INPUT_ALPHANUM", 0),
         option=hidden_option,
     )
@@ -374,7 +335,7 @@ def _read_bridge_response(api_url, password):
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "Kodi Setup Kit Kodi add-on",
+            "User-Agent": "Kodi English Setup Kit Kodi add-on",
         },
         method="POST",
     )
@@ -391,9 +352,9 @@ def _read_bridge_response(api_url, password):
             message = exc.reason
         raise _json_response(exc.code, message)
     except urllib.error.URLError as exc:
-        raise RuntimeError("Could not reach Kodi Setup Kit bridge: %s" % exc.reason)
+        raise RuntimeError("Could not reach Kodi English Setup Kit bridge: %s" % exc.reason)
     except ValueError:
-        raise RuntimeError("Kodi Setup Kit bridge returned invalid JSON")
+        raise RuntimeError("Kodi English Setup Kit bridge returned invalid JSON")
 
 
 def _pick(data, *keys):
@@ -406,30 +367,6 @@ def _pick(data, *keys):
     return ""
 
 
-def _extract_youtube_keys(data):
-    keys = data.get("keys") if isinstance(data.get("keys"), dict) else data
-    api_key = _pick(keys, "api_key", "apiKey")
-    client_id = _pick(keys, "client_id", "clientId")
-    client_secret = _pick(keys, "client_secret", "clientSecret")
-
-    missing = []
-    if not api_key:
-        missing.append("api_key")
-    if not client_id:
-        missing.append("client_id")
-    if not client_secret:
-        missing.append("client_secret")
-    if missing:
-        raise RuntimeError("Kodi Setup Kit bridge response is missing: %s" % ", ".join(missing))
-
-    if client_id.endswith(CLIENT_ID_SUFFIX):
-        client_id = client_id[: -len(CLIENT_ID_SUFFIX)]
-
-    return {
-        "api_key": api_key,
-        "client_id": client_id,
-        "client_secret": client_secret,
-    }
 
 
 def _extract_torbox_key(data):
@@ -439,7 +376,7 @@ def _extract_torbox_key(data):
         api_key = _pick(data, "torbox_api_key", "torboxApiKey", "torbox_token", "torboxToken")
     if not api_key:
         raise RuntimeError(
-            "Kodi Setup Kit bridge response is missing torbox.api_key. "
+            "Kodi English Setup Kit bridge response is missing torbox.api_key. "
             "Add TORBOX_API_KEY to the Vercel environment and redeploy."
         )
     return api_key
@@ -488,10 +425,12 @@ def _extract_fenlight_gemini_keys(data):
 
     if not keys:
         raise RuntimeError(
-            "Kodi Setup Kit bridge response is missing fenlight.gemini.api_keys. "
+            "Kodi English Setup Kit bridge response is missing fenlight.gemini.api_keys. "
             "Add FENLIGHT_GEMINI_API_KEY_1 to the Vercel environment and redeploy."
         )
     return keys[: len(FENLIGHT_GEMINI_SETTING_IDS)]
+
+
 
 
 def _extract_a4ksubtitles_settings(data):
@@ -502,62 +441,29 @@ def _extract_a4ksubtitles_settings(data):
     opensubtitles = (
         a4k.get("opensubtitles") if isinstance(a4k.get("opensubtitles"), dict) else {}
     )
-    ai = a4k.get("ai") if isinstance(a4k.get("ai"), dict) else {}
-
-    opensubtitles_username = _pick(
-        opensubtitles,
-        "username",
-        "user",
-    ) or _pick(
-        a4k,
-        "opensubtitles_username",
-        "openSubtitlesUsername",
-        "opensubtitlesUser",
+    username = _pick(opensubtitles, "username", "user") or _pick(
+        a4k, "opensubtitles_username", "openSubtitlesUsername", "opensubtitlesUser"
     )
-    opensubtitles_password = _pick(
-        opensubtitles,
-        "password",
-        "pass",
-    ) or _pick(
-        a4k,
-        "opensubtitles_password",
-        "openSubtitlesPassword",
-    )
-    ai_api_key = _pick(
-        ai,
-        "api_key",
-        "apiKey",
-        "key",
-    ) or _pick(
-        a4k,
-        "ai_api_key",
-        "aiApiKey",
-        "openai_api_key",
-        "openAiApiKey",
+    password = _pick(opensubtitles, "password", "pass") or _pick(
+        a4k, "opensubtitles_password", "openSubtitlesPassword"
     )
 
     missing = []
-    if not opensubtitles_username:
+    if not username:
         missing.append("a4ksubtitles.opensubtitles.username")
-    if not opensubtitles_password:
+    if not password:
         missing.append("a4ksubtitles.opensubtitles.password")
-    if not ai_api_key:
-        missing.append("a4ksubtitles.ai.api_key")
     if missing:
         raise RuntimeError(
-            "Kodi Setup Kit bridge response is missing: %s. "
-            "Add the A4KSUBS_* values to the Vercel environment and redeploy."
+            "Kodi English Setup Kit bridge response is missing: %s. "
+            "Add the A4KSUBS_* OpenSubtitles values to the Vercel environment and redeploy."
             % ", ".join(missing)
         )
 
     return {
-        "opensubtitles.username": opensubtitles_username,
-        "opensubtitles.password": opensubtitles_password,
+        "opensubtitles.username": username,
+        "opensubtitles.password": password,
         "opensubtitles.enabled": "true",
-        "general.ai_api_key": ai_api_key,
-        "general.use_ai": "true",
-        "general.ai_provider": "0",
-        "general.ai_model": A4KSUBTITLES_AI_MODEL,
     }
 
 
@@ -603,7 +509,7 @@ def _extract_kodi_webserver_settings(data):
         missing.append("kodi.webserver.password")
     if missing:
         raise RuntimeError(
-            "Kodi Setup Kit bridge response is missing: %s. "
+            "Kodi English Setup Kit bridge response is missing: %s. "
             "Add KODI_WEBSERVER_USERNAME and KODI_WEBSERVER_PASSWORD to the Vercel environment and redeploy."
             % ", ".join(missing)
         )
@@ -619,44 +525,8 @@ def _extract_kodi_webserver_settings(data):
     return values
 
 
-def _write_api_keys(keys):
-    data_dir = _translate_path(YOUTUBE_DATA_PATH)
-    if not os.path.isdir(data_dir):
-        os.makedirs(data_dir)
-
-    api_keys_path = os.path.join(data_dir, API_KEYS_FILENAME)
-    tmp_path = api_keys_path + ".tmp"
-    payload = {
-        "keys": {
-            "developer": {},
-            "user": {
-                "api_key": keys["api_key"],
-                "client_id": keys["client_id"],
-                "client_secret": keys["client_secret"],
-            },
-        },
-    }
-
-    with io.open(tmp_path, "w", encoding="utf-8") as handle:
-        json.dump(payload, handle, ensure_ascii=False, indent=4, sort_keys=True)
-        handle.write("\n")
-    if os.path.exists(api_keys_path):
-        os.remove(api_keys_path)
-    os.rename(tmp_path, api_keys_path)
-    return api_keys_path
 
 
-def _update_youtube_settings(keys):
-    try:
-        youtube = xbmcaddon.Addon(YOUTUBE_ADDON_ID)
-    except Exception:
-        _log("YouTube add-on was not found; wrote api_keys.json only", xbmc.LOGWARNING)
-        return False
-
-    _set_setting(youtube, "youtube.api.key", keys["api_key"])
-    _set_setting(youtube, "youtube.api.id", keys["client_id"])
-    _set_setting(youtube, "youtube.api.secret", keys["client_secret"])
-    return True
 
 
 def _addon_installed(addon_id):
@@ -678,6 +548,8 @@ def _candidate_fenlight_addons():
         if _addon_installed(addon_id) or os.path.isdir(data_path):
             found.append((addon_id, data_path))
     return found
+
+
 
 
 def _candidate_a4ksubtitles_addons():
@@ -1056,7 +928,7 @@ def _delete_preset(preset, preset_type):
 
 def _confirm_delete_preset(preset):
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
             "Delete preset %s?\n\n"
             "This removes that preset from %s storage.\n\n"
@@ -1120,7 +992,7 @@ def _save_payload_to_roots(roots, preset_id, preset_name, preset_type, writer):
 def _keymap_source_files():
     source_dir = _addon_resource_path(KEYMAPS_SOURCE_DIR)
     if not os.path.isdir(source_dir):
-        raise RuntimeError("Kodi Setup Kit keymap bundle was not found.")
+        raise RuntimeError("Kodi English Setup Kit keymap bundle was not found.")
 
     keymap_files = []
     for name in sorted(os.listdir(source_dir)):
@@ -1130,7 +1002,7 @@ def _keymap_source_files():
         if os.path.isfile(path):
             keymap_files.append((name, path))
     if not keymap_files:
-        raise RuntimeError("Kodi Setup Kit keymap bundle is empty.")
+        raise RuntimeError("Kodi English Setup Kit keymap bundle is empty.")
     return keymap_files
 
 
@@ -1181,6 +1053,39 @@ def _addon_data_path(*parts):
 
 def _guisettings_path():
     return _translate_path(GUISETTINGS_PATH)
+
+
+def _merge_settings_payload(existing_path, payload):
+    """Return settings XML bytes: the existing file with the payload's <setting>
+    entries set inside it. Settings the payload does not mention are left alone,
+    so a preset never resets Kodi or skin options it does not know about."""
+    payload_root = ET.fromstring(payload)
+    root = None
+    if existing_path and os.path.exists(existing_path):
+        try:
+            root = ET.parse(existing_path).getroot()
+        except Exception as exc:
+            _log("Could not read %s for merging, using the preset alone: %s" % (existing_path, exc), xbmc.LOGWARNING)
+    if root is None or root.tag != "settings":
+        return payload
+    by_id = {}
+    for node in root.findall("./setting"):
+        setting_id = (node.get("id") or "").lower()
+        if setting_id:
+            by_id[setting_id] = node
+    for setting in payload_root.findall("./setting"):
+        setting_id = setting.get("id")
+        if not setting_id:
+            continue
+        node = by_id.get(setting_id.lower())
+        if node is None:
+            node = ET.SubElement(root, "setting")
+            by_id[setting_id.lower()] = node
+        node.attrib.clear()
+        node.attrib.update(setting.attrib)
+        node.text = setting.text
+    _indent_xml(root)
+    return b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + ET.tostring(root, encoding="utf-8") + b"\n"
 
 
 def _parse_guisettings_payload(payload):
@@ -1366,7 +1271,7 @@ def _ensure_guisettings_language_installed(root):
     not installed, trigger its installation from the Kodi repo so the language
     (and its regional date/time/unit formats) can take effect after restart.
     Setting locale.language to a language that is not installed is a no-op, which
-    is why a restored Dutch preset stayed on the default language until the
+    is why a restored preset stayed on the default language until the
     resource.language addon was present. Returns the language addon id when an
     install was triggered, otherwise ''."""
     node = root.find("./setting[@id='locale.language']")
@@ -1409,9 +1314,10 @@ def _write_guisettings_payload(payload, source_label):
     language_installing = _ensure_guisettings_language_installed(root)
     applied, failed = _apply_guisettings_live(root)
 
+    merged = _merge_settings_payload(guisettings_path, payload)
     tmp_path = guisettings_path + ".tmp"
     with io.open(tmp_path, "wb") as handle:
-        handle.write(payload)
+        handle.write(merged)
     if os.path.exists(guisettings_path):
         os.remove(guisettings_path)
     os.rename(tmp_path, guisettings_path)
@@ -1587,7 +1493,7 @@ def _download_guisettings_payload(url):
         url,
         headers={
             "Accept": "application/xml,text/xml,*/*",
-            "User-Agent": "Kodi Setup Kit Kodi add-on",
+            "User-Agent": "Kodi English Setup Kit Kodi add-on",
         },
         method="GET",
     )
@@ -1614,10 +1520,11 @@ def _prompt_guisettings_url():
 
 def _confirm_guisettings_restore(source_label):
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
-            "Restore Kodi GUI settings from %s?\n\n"
-            "The current guisettings.xml will be backed up first.\n\n"
+            "Apply the Kodi GUI settings from %s?\n\n"
+            "Only the settings in that preset are changed; everything else stays as it is. "
+            "The current guisettings.xml is backed up first.\n\n"
             "Restart Kodi immediately after restore."
         )
         % source_label,
@@ -1826,7 +1733,7 @@ def _download_sources_payload(url):
         url,
         headers={
             "Accept": "application/xml,text/xml,*/*",
-            "User-Agent": "Kodi Setup Kit Kodi add-on",
+            "User-Agent": "Kodi English Setup Kit Kodi add-on",
         },
         method="GET",
     )
@@ -1853,7 +1760,7 @@ def _prompt_sources_url():
 
 def _confirm_sources_restore(source_label):
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
             "Restore Kodi sources from %s?\n\n"
             "The current sources.xml will be backed up first.\n\n"
@@ -2215,7 +2122,7 @@ def _delete_fenlight_settings_preset(addon, preset):
 
 def _confirm_fenlight_settings_restore(source_label, target_label):
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
             "Restore Fen Light settings from %s to %s?\n\n"
             "The current settings.db will be backed up first.\n\n"
@@ -2245,304 +2152,48 @@ def _restore_fenlight_settings_message(source_label, result):
     return message
 
 
-def _a4ksubtitles_label(addon_id):
-    return A4KSUBTITLES_ADDON_LABELS.get(addon_id, addon_id)
 
 
-def _a4ksubtitles_settings_path(data_path):
-    return os.path.join(data_path, A4KSUBTITLES_SETTINGS_XML)
 
 
-def _a4ksubtitles_targets(include_missing=False):
-    targets = []
-    for addon_id in A4KSUBTITLES_ADDON_IDS:
-        data_path = _profile_addon_data_path(addon_id)
-        settings_path = _a4ksubtitles_settings_path(data_path)
-        if (
-            include_missing
-            or _addon_installed(addon_id)
-            or os.path.exists(settings_path)
-            or os.path.isdir(data_path)
-        ):
-            targets.append((addon_id, _a4ksubtitles_label(addon_id), data_path))
-    return targets
 
 
-def _prompt_a4ksubtitles_target():
-    targets = _a4ksubtitles_targets()
-    if not targets:
-        targets = _a4ksubtitles_targets(include_missing=True)
-    labels = ["%s (%s)" % (target[1], target[0]) for target in targets]
-    index = xbmcgui.Dialog().select("a4kSubtitles settings target", labels)
-    if index < 0:
-        return None
-    return targets[index]
 
 
-def _parse_a4ksubtitles_payload(payload):
-    try:
-        root = ET.fromstring(payload)
-    except Exception as exc:
-        raise RuntimeError("a4kSubtitles settings XML is invalid: %s" % exc)
-    if root.tag != "settings":
-        raise RuntimeError("a4kSubtitles settings XML must have a <settings> root.")
-    if not root.findall("./setting"):
-        raise RuntimeError("a4kSubtitles settings XML does not contain any <setting> entries.")
-    return root
 
 
-def _a4ksubtitles_backup_path(addon_id, prefix):
-    backup_dir = _addon_data_dir(A4KSUBTITLES_BACKUP_DIR)
-    safe_addon_id = addon_id.replace(".", "-")
-    filename = "%s-%s-%s.xml" % (safe_addon_id, prefix, _utc_timestamp())
-    return os.path.join(backup_dir, filename)
 
 
-def _backup_one_a4ksubtitles_settings(addon_id, source_path, prefix):
-    if not os.path.exists(source_path):
-        raise RuntimeError("%s settings.xml was not found." % _a4ksubtitles_label(addon_id))
-    with io.open(source_path, "rb") as handle:
-        _parse_a4ksubtitles_payload(handle.read())
-    target_path = _a4ksubtitles_backup_path(addon_id, prefix)
-    _copy_binary_file(source_path, target_path)
-    _log("Backed up %s a4kSubtitles settings to %s" % (addon_id, target_path))
-    return target_path
 
 
-def _backup_current_a4ksubtitles_settings():
-    backups = []
-    for addon_id, label, data_path in _a4ksubtitles_targets():
-        source_path = _a4ksubtitles_settings_path(data_path)
-        if not os.path.exists(source_path):
-            continue
-        backups.append((addon_id, label, _backup_one_a4ksubtitles_settings(addon_id, source_path, "settings")))
-    if not backups:
-        raise RuntimeError("No a4kSubtitles settings.xml files were found in this Kodi profile.")
-    return backups
 
 
-def _a4ksubtitles_preset_has_payload(preset_dir):
-    for addon_id in A4KSUBTITLES_ADDON_IDS:
-        if os.path.exists(os.path.join(preset_dir, addon_id, A4KSUBTITLES_SETTINGS_XML)):
-            return True
-    return os.path.exists(os.path.join(preset_dir, A4KSUBTITLES_SETTINGS_XML))
 
 
-def _a4ksubtitles_builtin_presets():
-    presets = []
-    root_dir = _addon_resource_path(A4KSUBTITLES_BUILTIN_PRESETS_DIR)
-    for preset_id, preset_dir, preset_name in _preset_dirs(root_dir, _a4ksubtitles_preset_has_payload):
-        presets.append(
-            {
-                "origin": "builtin",
-                "id": preset_id,
-                "name": preset_name,
-                "dir": preset_dir,
-            }
-        )
-    return presets
 
 
-def _a4ksubtitles_saved_presets():
-    presets = []
-    root_dir = _addon_data_dir(A4KSUBTITLES_SAVED_PRESETS_DIR)
-    for preset_id, preset_dir, preset_name in _preset_dirs(root_dir, _a4ksubtitles_preset_has_payload):
-        presets.append(
-            {
-                "origin": "saved",
-                "id": preset_id,
-                "name": preset_name,
-                "dir": preset_dir,
-            }
-        )
-    return presets
 
 
-def _a4ksubtitles_presets():
-    return _a4ksubtitles_builtin_presets() + _a4ksubtitles_saved_presets()
 
 
-def _prompt_a4ksubtitles_preset():
-    return _prompt_preset(_a4ksubtitles_presets(), "a4kSubtitles settings preset")
 
 
-def _a4ksubtitles_preset_payloads(preset):
-    payloads = []
-    preset_dir = preset["dir"]
-    for addon_id in A4KSUBTITLES_ADDON_IDS:
-        settings_path = os.path.join(preset_dir, addon_id, A4KSUBTITLES_SETTINGS_XML)
-        if not os.path.exists(settings_path):
-            continue
-        with io.open(settings_path, "rb") as handle:
-            _parse_a4ksubtitles_payload(handle.read())
-        payloads.append((addon_id, settings_path))
-
-    legacy_path = os.path.join(preset_dir, A4KSUBTITLES_SETTINGS_XML)
-    if not payloads and os.path.exists(legacy_path):
-        with io.open(legacy_path, "rb") as handle:
-            _parse_a4ksubtitles_payload(handle.read())
-        payloads.append(("", legacy_path))
-
-    if not payloads:
-        raise RuntimeError("a4kSubtitles settings preset is missing settings.xml.")
-    return payloads
 
 
-def _choose_a4ksubtitles_payload(preset, target):
-    payloads = _a4ksubtitles_preset_payloads(preset)
-    target_addon_id = target[0]
-    for payload in payloads:
-        if payload[0] == target_addon_id:
-            return payload
-    if len(payloads) == 1:
-        return payloads[0]
-
-    labels = ["%s (%s)" % (_a4ksubtitles_label(addon_id), addon_id) for addon_id, _path in payloads]
-    index = xbmcgui.Dialog().select("a4kSubtitles preset source", labels)
-    if index < 0:
-        return None
-    return payloads[index]
 
 
-def _apply_a4ksubtitles_settings_live(addon_id, root):
-    try:
-        subtitle_addon = xbmcaddon.Addon(addon_id)
-    except Exception:
-        return 0, 0
-
-    applied = 0
-    failed = 0
-    for node in root.findall("./setting"):
-        setting_id = node.get("id")
-        if not setting_id:
-            continue
-        value = node.text if node.text is not None else ""
-        try:
-            _set_setting(subtitle_addon, setting_id, value)
-            applied += 1
-        except Exception:
-            failed += 1
-    return applied, failed
 
 
-def _write_a4ksubtitles_payload(target, source_path, source_label):
-    addon_id, label, data_path = target
-    with io.open(source_path, "rb") as handle:
-        payload = handle.read()
-    root = _parse_a4ksubtitles_payload(payload)
-    if not os.path.isdir(data_path):
-        os.makedirs(data_path)
-
-    settings_path = _a4ksubtitles_settings_path(data_path)
-    backup_path = ""
-    if os.path.exists(settings_path):
-        backup_path = _backup_one_a4ksubtitles_settings(addon_id, settings_path, "settings-before-restore")
-
-    applied, failed = _apply_a4ksubtitles_settings_live(addon_id, root)
-    _write_binary_payload(settings_path, payload)
-    _clear_a4ksubtitles_tokens(data_path)
-
-    _log("Restored %s a4kSubtitles settings from %s to %s" % (addon_id, source_label, settings_path))
-    return {
-        "addon_id": addon_id,
-        "label": label,
-        "settings_path": settings_path,
-        "backup_path": backup_path,
-        "applied": applied,
-        "failed": failed,
-        "row_count": len(root.findall("./setting")),
-    }
 
 
-def _save_a4ksubtitles_preset(addon, preset_name):
-    preset_id = _preset_id_from_name(preset_name)
-    payloads = []
-    for addon_id, label, data_path in _a4ksubtitles_targets():
-        settings_path = _a4ksubtitles_settings_path(data_path)
-        if not os.path.exists(settings_path):
-            continue
-        with io.open(settings_path, "rb") as handle:
-            _parse_a4ksubtitles_payload(handle.read())
-        payloads.append((addon_id, label, settings_path))
-
-    if not payloads:
-        raise RuntimeError("No a4kSubtitles settings.xml files were found in this Kodi profile.")
-
-    roots = (
-        (
-            "built-in",
-            _addon_resource_path(A4KSUBTITLES_BUILTIN_PRESETS_DIR, preset_id),
-        ),
-        (
-            "saved",
-            _addon_data_dir(A4KSUBTITLES_SAVED_PRESETS_DIR, preset_id),
-        ),
-    )
-
-    def writer(preset_dir):
-        for addon_id, _label, settings_path in payloads:
-            _copy_binary_file(
-                settings_path,
-                os.path.join(preset_dir, addon_id, A4KSUBTITLES_SETTINGS_XML),
-            )
-
-    saved, errors = _save_payload_to_roots(roots, preset_id, preset_name, "a4ksubtitlessettings", writer)
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitlessettings_preset_save", now)
-    _set_setting(addon, "last_install", now)
-
-    message = "a4kSubtitles settings preset saved as %s for: %s." % (
-        preset_name,
-        ", ".join(label for _addon_id, label, _settings_path in payloads),
-    )
-    message += "\n\nSaved locations: %s" % ", ".join(origin for origin, _path in saved)
-    if errors:
-        message += "\n\nSome locations were skipped: %s" % "; ".join(errors)
-    return message
 
 
-def _rename_a4ksubtitles_preset(addon, preset, new_name):
-    _rename_preset(preset, new_name, "a4ksubtitlessettings")
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitlessettings_preset_manage", now)
-    _set_setting(addon, "last_install", now)
-    return "a4kSubtitles settings preset renamed to %s." % new_name
 
 
-def _delete_a4ksubtitles_preset(addon, preset):
-    _delete_preset(preset, "a4ksubtitlessettings")
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitlessettings_preset_manage", now)
-    _set_setting(addon, "last_install", now)
-    return "a4kSubtitles settings preset deleted: %s." % preset["name"]
 
 
-def _confirm_a4ksubtitles_restore(source_label, target_label):
-    return _yesno(
-        "Kodi Setup Kit",
-        (
-            "Restore a4kSubtitles settings from %s to %s?\n\n"
-            "The current settings.xml will be backed up first.\n\n"
-            "Cached OpenSubtitles tokens will be cleared."
-        )
-        % (source_label, target_label),
-        yes_label="Restore",
-        no_label="Cancel",
-    )
 
 
-def _restore_a4ksubtitles_message(source_label, result):
-    message = "a4kSubtitles settings restored from %s to %s." % (
-        source_label,
-        result["label"],
-    )
-    message += "\n\nSettings restored: %s" % result["row_count"]
-    message += "\nLive settings applied: %s" % result["applied"]
-    if result["failed"]:
-        message += " (%s could not be applied live)." % result["failed"]
-    if result["backup_path"]:
-        message += "\n\nBackup saved to: %s" % result["backup_path"]
-    return message
 
 
 def _skin_settings_path(data_path):
@@ -2606,7 +2257,7 @@ def _backup_current_skin_settings():
         backups.append((addon_id, label, backup_path))
     if not backups:
         raise RuntimeError(
-            "No supported skin settings were found. Install or open DutchTech Fuse 3 or Arctic Horizon 2 first."
+            "No supported skin settings were found. Install or open Kodi English Fuse 3 or Arctic Horizon 2 English first."
         )
     return backups
 
@@ -2656,9 +2307,10 @@ def _write_skin_settings_payload(target, payload, source_label):
 
     applied, failed = _apply_skin_settings_live(addon_id, root)
 
+    merged = _merge_settings_payload(settings_path, payload)
     tmp_path = settings_path + ".tmp"
     with io.open(tmp_path, "wb") as handle:
-        handle.write(payload)
+        handle.write(merged)
     if os.path.exists(settings_path):
         os.remove(settings_path)
     os.rename(tmp_path, settings_path)
@@ -2695,7 +2347,7 @@ def _download_skin_settings_payload(url):
         url,
         headers={
             "Accept": "application/zip,application/xml,text/xml,*/*",
-            "User-Agent": "Kodi Setup Kit Kodi add-on",
+            "User-Agent": "Kodi English Setup Kit Kodi add-on",
         },
         method="GET",
     )
@@ -2751,7 +2403,7 @@ def _skin_settings_payloads_from_zip(payload):
 
     if not items:
         raise RuntimeError(
-            "No supported skin settings were found in the ZIP. Use paths like skin.dutchtech.fuse.3/settings.xml."
+            "No supported skin settings were found in the ZIP. Use paths like skin.dutchtech.fuse.3.kodienglish/settings.xml."
         )
     return items
 
@@ -2777,10 +2429,11 @@ def _prompt_skin_settings_url():
 
 def _confirm_skin_settings_restore(source_label):
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
-            "Restore skin settings from %s?\n\n"
-            "DutchTech Fuse 3 / Arctic Horizon 2 settings will be backed up first.\n\n"
+            "Apply the skin settings from %s?\n\n"
+            "Only the settings in that preset are changed; everything else stays as it is. "
+            "Kodi English Fuse 3 / Arctic Horizon 2 English settings are backed up first.\n\n"
             "Restart Kodi or reload the skin after restore."
         )
         % source_label,
@@ -3014,36 +2667,8 @@ def _write_kodi_settings_xml(data_path, values):
     return settings_path
 
 
-def _write_a4ksubtitles_settings(addon_id, data_path, values):
-    try:
-        subtitle_addon = xbmcaddon.Addon(addon_id)
-        for key, value in values.items():
-            _set_setting(subtitle_addon, key, str(value))
-        _log("Installed a4kSubtitles settings for %s via Kodi settings API" % addon_id)
-    except Exception:
-        settings_path = _write_kodi_settings_xml(data_path, values)
-        _log("Installed a4kSubtitles settings for %s at %s" % (addon_id, settings_path))
 
 
-def _clear_a4ksubtitles_tokens(data_path):
-    tokens_path = os.path.join(data_path, "tokens_cache.json")
-    if not os.path.exists(tokens_path):
-        return
-
-    try:
-        with io.open(tokens_path, "r", encoding="utf-8") as handle:
-            data = json.load(handle)
-        if not isinstance(data, dict) or "opensubtitles" not in data:
-            return
-        data.pop("opensubtitles", None)
-        tmp_path = tokens_path + ".tmp"
-        with io.open(tmp_path, "w", encoding="utf-8") as handle:
-            json.dump(data, handle, ensure_ascii=False, indent=4, sort_keys=True)
-            handle.write("\n")
-        os.replace(tmp_path, tokens_path)
-        _log("Cleared cached OpenSubtitles token for a4kSubtitles")
-    except Exception as exc:
-        _log("Could not clear a4kSubtitles token cache: %s" % exc, xbmc.LOGWARNING)
 
 
 def _clean_undesirable_keyword(keyword):
@@ -3151,18 +2776,56 @@ def _write_cocoscrapers_undesirables(addon_id, data_path):
     return db_path
 
 
-def _install_youtube(addon, bridge_data):
-    keys = _extract_youtube_keys(bridge_data)
-    api_keys_path = _write_api_keys(keys)
-    updated_settings = _update_youtube_settings(keys)
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_youtube_install", now)
-    _set_setting(addon, "last_install", now)
-    _log("Installed YouTube API credentials at %s" % api_keys_path)
 
-    if updated_settings:
-        return "YouTube credentials installed."
-    return "YouTube credentials saved. Install YouTube later to use them."
+
+def _write_a4ksubtitles_settings(addon_id, data_path, values):
+    try:
+        subtitle_addon = xbmcaddon.Addon(addon_id)
+        for key, value in values.items():
+            _set_setting(subtitle_addon, key, str(value))
+        _log("Installed a4kSubtitles settings for %s via Kodi settings API" % addon_id)
+    except Exception:
+        settings_path = _write_kodi_settings_xml(data_path, values)
+        _log("Installed a4kSubtitles settings for %s at %s" % (addon_id, settings_path))
+
+
+def _clear_a4ksubtitles_tokens(data_path):
+    tokens_path = os.path.join(data_path, "tokens_cache.json")
+    if not os.path.exists(tokens_path):
+        return
+
+    try:
+        with io.open(tokens_path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        if not isinstance(data, dict) or "opensubtitles" not in data:
+            return
+        data.pop("opensubtitles", None)
+        tmp_path = tokens_path + ".tmp"
+        with io.open(tmp_path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=4, sort_keys=True)
+            handle.write("\n")
+        os.replace(tmp_path, tokens_path)
+        _log("Cleared cached OpenSubtitles token for a4kSubtitles")
+    except Exception as exc:
+        _log("Could not clear a4kSubtitles token cache: %s" % exc, xbmc.LOGWARNING)
+
+
+def _install_a4ksubtitles(addon, bridge_data):
+    values = _extract_a4ksubtitles_settings(bridge_data)
+    candidates = _candidate_a4ksubtitles_addons()
+    if not candidates:
+        raise RuntimeError("a4kSubtitles English was not found in this Kodi profile.")
+
+    updated = []
+    for addon_id, data_path in candidates:
+        _write_a4ksubtitles_settings(addon_id, data_path, values)
+        _clear_a4ksubtitles_tokens(data_path)
+        updated.append(addon_id)
+
+    now = datetime.datetime.utcnow().isoformat() + "Z"
+    _set_setting(addon, "last_a4ksubtitles_install", now)
+    _set_setting(addon, "last_install", now)
+    return "OpenSubtitles login installed for: %s." % ", ".join(updated)
 
 
 def _install_torbox(addon, bridge_data):
@@ -3204,22 +2867,6 @@ def _install_fenlight_gemini(addon, bridge_data):
     return "Fen Light Gemini AI Search keys installed for: %s." % ", ".join(updated)
 
 
-def _install_a4ksubtitles(addon, bridge_data):
-    values = _extract_a4ksubtitles_settings(bridge_data)
-    candidates = _candidate_a4ksubtitles_addons()
-    if not candidates:
-        raise RuntimeError("a4kSubtitles Patched was not found in this Kodi profile.")
-
-    updated = []
-    for addon_id, data_path in candidates:
-        _write_a4ksubtitles_settings(addon_id, data_path, values)
-        _clear_a4ksubtitles_tokens(data_path)
-        updated.append(addon_id)
-
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitles_install", now)
-    _set_setting(addon, "last_install", now)
-    return "a4kSubtitles settings installed for: %s." % ", ".join(updated)
 
 
 def _install_cocoscrapers(addon):
@@ -3245,7 +2892,7 @@ def _install_kodi_webserver_settings(addon, bridge_data):
         return ""
 
     applied, failed = _apply_guisettings_live(_settings_root_from_values(values))
-    _set_guisettings_file_values(values, "Kodi Setup Kit bridge")
+    _set_guisettings_file_values(values, "Kodi English Setup Kit bridge")
     now = datetime.datetime.utcnow().isoformat() + "Z"
     _set_setting(addon, "last_kodi_webserver_install", now)
     _set_setting(addon, "last_install", now)
@@ -3418,7 +3065,7 @@ def _is_setup_backup_name(name):
 
 def _confirm_clear_thumbnail_cache():
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
             "Clear Kodi thumbnail cache?\n\n"
             "This deletes cached artwork in Thumbnails and Textures*.db.\n\n"
@@ -3431,7 +3078,7 @@ def _confirm_clear_thumbnail_cache():
 
 def _confirm_clear_package_cache():
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
             "Clear Kodi add-on package cache?\n\n"
             "This deletes cached add-on ZIP downloads from addons/packages.\n\n"
@@ -3444,10 +3091,10 @@ def _confirm_clear_package_cache():
 
 def _confirm_clean_setup_backups():
     return _yesno(
-        "Kodi Setup Kit",
+        "Kodi English Setup Kit",
         (
             "Clean Setup Kit backups?\n\n"
-            "This deletes backups created by Kodi Setup Kit.\n\n"
+            "This deletes backups created by Kodi English Setup Kit.\n\n"
             "Current Kodi settings and saved presets are not removed."
         ),
         yes_label="Clean",
@@ -3578,22 +3225,6 @@ def _fenlight_settings_status():
     return "; ".join(statuses)
 
 
-def _a4ksubtitles_settings_status():
-    statuses = []
-    for addon_id, label, data_path in _a4ksubtitles_targets():
-        settings_path = _a4ksubtitles_settings_path(data_path)
-        if not os.path.exists(settings_path):
-            statuses.append("%s: missing" % label)
-            continue
-        try:
-            with io.open(settings_path, "rb") as handle:
-                root = _parse_a4ksubtitles_payload(handle.read())
-            statuses.append("%s: %s setting(s)" % (label, len(root.findall("./setting"))))
-        except Exception as exc:
-            statuses.append("%s: invalid: %s" % (label, exc))
-    if not statuses:
-        return "not found"
-    return "; ".join(statuses)
 
 
 def _cache_status(path, label):
@@ -3623,10 +3254,8 @@ def _thumbnail_status():
 
 def _setup_status_text(addon):
     timestamp_keys = (
-        ("YouTube", "last_youtube_install"),
         ("TorBox", "last_torbox_install"),
         ("Fen Light Gemini", "last_fenlight_gemini_install"),
-        ("a4kSubtitles", "last_a4ksubtitles_install"),
         ("Cocoscrapers", "last_cocoscrapers_install"),
         ("Advanced network", "last_advanced_network_install"),
         ("Kodi webserver credentials", "last_kodi_webserver_install"),
@@ -3635,8 +3264,6 @@ def _setup_status_text(addon):
         ("Sources restore", "last_sources_restore"),
         ("Fen Light settings backup", "last_fenlightsettings_backup"),
         ("Fen Light settings restore", "last_fenlightsettings_restore"),
-        ("a4kSubtitles settings backup", "last_a4ksubtitlessettings_backup"),
-        ("a4kSubtitles settings restore", "last_a4ksubtitlessettings_restore"),
         ("Thumbnails cleared", "last_thumbnail_clear"),
         ("Package cache cleared", "last_package_cache_clear"),
         ("Backups cleaned", "last_backup_cleanup"),
@@ -3648,7 +3275,6 @@ def _setup_status_text(addon):
         "Keymaps: %s" % _bundled_keymaps_status(),
         "Sources: %s" % _sources_status(),
         "Fen Light settings: %s" % _fenlight_settings_status(),
-        "a4kSubtitles settings: %s" % _a4ksubtitles_settings_status(),
         _thumbnail_status(),
         _cache_status(PACKAGES_CACHE_PATH, "Package cache"),
         "",
@@ -3713,7 +3339,7 @@ def _export_debug_bundle(addon):
 def _launch_widget_importer(addon):
     if not _addon_installed(WIDGET_IMPORTER_ADDON_ID):
         if not _yesno(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "KodiSkin Widget Importer is not installed.\n\nOpen Kodi's installer for it now?",
             yes_label="Open",
             no_label="Cancel",
@@ -3815,25 +3441,8 @@ def _restore_fenlight_settings_preset(addon, preset, target):
     return _restore_fenlight_settings_message(_preset_label(preset), result)
 
 
-def _backup_a4ksubtitles_settings(addon):
-    backups = _backup_current_a4ksubtitles_settings()
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitlessettings_backup", now)
-    _set_setting(addon, "last_install", now)
-    labels = [backup[1] for backup in backups]
-    return "a4kSubtitles settings backed up for: %s." % ", ".join(labels)
 
 
-def _restore_a4ksubtitles_preset(addon, preset, target):
-    payload = _choose_a4ksubtitles_payload(preset, target)
-    if payload is None:
-        raise RuntimeError("a4kSubtitles settings restore was canceled.")
-    _source_addon_id, source_path = payload
-    result = _write_a4ksubtitles_payload(target, source_path, _preset_label(preset))
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitlessettings_restore", now)
-    _set_setting(addon, "last_install", now)
-    return _restore_a4ksubtitles_message(_preset_label(preset), result)
 
 
 def _install_sources(addon):
@@ -3958,28 +3567,6 @@ def _install_fenlight_settings_preset(addon):
     return message
 
 
-def _install_a4ksubtitles_settings_preset(addon):
-    preset = _default_builtin_preset(_a4ksubtitles_builtin_presets(), "a4kSubtitles settings")
-    targets = _a4ksubtitles_targets()
-    if not targets:
-        raise RuntimeError("a4kSubtitles Patched was not found in this Kodi profile.")
-
-    payloads = _a4ksubtitles_preset_payloads(preset)
-    results = []
-    for target in targets:
-        _source_addon_id, source_path = _matching_preset_payload(
-            payloads,
-            target[0],
-            "a4kSubtitles settings",
-        )
-        results.append(_write_a4ksubtitles_payload(target, source_path, _preset_label(preset)))
-
-    now = datetime.datetime.utcnow().isoformat() + "Z"
-    _set_setting(addon, "last_a4ksubtitlessettings_restore", now)
-    _set_setting(addon, "last_install", now)
-    return "a4kSubtitles settings preset restored for: %s." % ", ".join(
-        result["label"] for result in results
-    )
 
 
 def _backup_skin_settings(addon):
@@ -4004,7 +3591,7 @@ def _run_install_all_step(messages, label, install_func):
 
 def _run_progress_action(progress_title, progress_message, action_func):
     progress = xbmcgui.DialogProgress()
-    progress.create("Kodi Setup Kit", progress_message)
+    progress.create("Kodi English Setup Kit", progress_message)
     try:
         message = action_func()
         progress.update(100, "Done")
@@ -4019,12 +3606,12 @@ def _run_progress_action(progress_title, progress_message, action_func):
 def _run_utility_action(action, addon):
     if action == "show_setup_status":
         _set_timestamp(addon, "last_status_check")
-        _show_text("Kodi Setup Kit status", _setup_status_text(addon))
+        _show_text("Kodi English Setup Kit status", _setup_status_text(addon))
         return
 
     if action == "export_debug_bundle":
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Exporting debug bundle...",
             lambda: _export_debug_bundle(addon),
         )
@@ -4034,7 +3621,7 @@ def _run_utility_action(action, addon):
         if not _confirm_clear_thumbnail_cache():
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Clearing thumbnail cache...",
             lambda: _clear_thumbnail_cache(addon),
         )
@@ -4044,7 +3631,7 @@ def _run_utility_action(action, addon):
         if not _confirm_clear_package_cache():
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Clearing add-on package cache...",
             lambda: _clear_package_cache(addon),
         )
@@ -4054,7 +3641,7 @@ def _run_utility_action(action, addon):
         if not _confirm_clean_setup_backups():
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Cleaning Setup Kit backups...",
             lambda: _clean_setup_backups(addon),
         )
@@ -4062,7 +3649,7 @@ def _run_utility_action(action, addon):
 
     if action == "reload_skin":
         if not _yesno(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Reload the active Kodi skin now?",
             yes_label="Reload",
             no_label="Cancel",
@@ -4073,7 +3660,7 @@ def _run_utility_action(action, addon):
 
     if action == "restart_kodi":
         if not _yesno(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Restart Kodi now?",
             yes_label="Restart",
             no_label="Cancel",
@@ -4110,9 +3697,6 @@ def _run_action(action):
         _show_menu(FENLIGHTSETTINGS_MENU_ITEMS)
         return
 
-    if action == "menu_a4ksubtitlessettings":
-        _show_menu(A4KSUBTITLESSETTINGS_MENU_ITEMS)
-        return
 
     if action == "menu_skinsettings":
         _show_menu(SKINSETTINGS_MENU_ITEMS)
@@ -4125,11 +3709,9 @@ def _run_action(action):
     if action not in (
         "install_sources",
         "install_fenlightsettings",
-        "install_a4ksubtitlessettings_preset",
-        "install_youtube",
         "install_torbox",
-        "install_fenlight_gemini",
         "install_a4ksubtitles",
+        "install_fenlight_gemini",
         "install_cocoscrapers",
         "install_advanced_network",
         "install_keymaps",
@@ -4152,11 +3734,6 @@ def _run_action(action):
         "rename_fenlightsettings_preset",
         "delete_fenlightsettings_preset",
         "restore_fenlightsettings_builtin",
-        "backup_a4ksubtitlessettings",
-        "save_a4ksubtitlessettings_preset",
-        "rename_a4ksubtitlessettings_preset",
-        "delete_a4ksubtitlessettings_preset",
-        "restore_a4ksubtitlessettings_builtin",
         "backup_skinsettings",
         "save_skinsettings_preset",
         "rename_skinsettings_preset",
@@ -4176,7 +3753,7 @@ def _run_action(action):
 
     if action == "install_sources":
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Restoring Kodi sources...",
             lambda: _install_sources(addon),
         )
@@ -4184,28 +3761,21 @@ def _run_action(action):
 
     if action == "install_fenlightsettings":
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Restoring Fen Light settings preset...",
             lambda: _install_fenlight_settings_preset(addon),
         )
         return
 
-    if action == "install_a4ksubtitlessettings_preset":
-        _run_progress_action(
-            "Kodi Setup Kit",
-            "Restoring a4kSubtitles settings preset...",
-            lambda: _install_a4ksubtitles_settings_preset(addon),
-        )
-        return
 
     if action == "install_cocoscrapers":
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Installing Cocoscrapers filters...")
+        progress.create("Kodi English Setup Kit", "Installing Cocoscrapers filters...")
         try:
             message = _install_cocoscrapers(addon)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4214,12 +3784,12 @@ def _run_action(action):
 
     if action == "install_advanced_network":
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Installing Kodi network advanced settings...")
+        progress.create("Kodi English Setup Kit", "Installing Kodi network advanced settings...")
         try:
             message = _install_advanced_network_settings(addon)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4228,12 +3798,12 @@ def _run_action(action):
 
     if action == "install_keymaps":
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Installing Kodi keymaps...")
+        progress.create("Kodi English Setup Kit", "Installing Kodi keymaps...")
         try:
             message = _install_keymaps(addon)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4242,7 +3812,7 @@ def _run_action(action):
 
     if action == "install_favourites":
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Merging default favourites...",
             lambda: _install_favourites(addon),
         )
@@ -4259,12 +3829,12 @@ def _run_action(action):
 
     if action == "backup_guisettings":
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Backing up Kodi GUI settings...")
+        progress.create("Kodi English Setup Kit", "Backing up Kodi GUI settings...")
         try:
             message = _backup_guisettings(addon)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4276,12 +3846,12 @@ def _run_action(action):
         if not preset_name:
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Saving GUI settings preset...")
+        progress.create("Kodi English Setup Kit", "Saving GUI settings preset...")
         try:
             message = _save_guisettings_preset(addon, preset_name)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4296,12 +3866,12 @@ def _run_action(action):
         if not new_name:
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Renaming GUI settings preset...")
+        progress.create("Kodi English Setup Kit", "Renaming GUI settings preset...")
         try:
             message = _rename_guisettings_preset(addon, preset, new_name)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4313,12 +3883,12 @@ def _run_action(action):
         if preset is None or not _confirm_delete_preset(preset):
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Deleting GUI settings preset...")
+        progress.create("Kodi English Setup Kit", "Deleting GUI settings preset...")
         try:
             message = _delete_guisettings_preset(addon, preset)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4333,12 +3903,12 @@ def _run_action(action):
         if not _confirm_guisettings_restore(preset_label):
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Restoring GUI settings preset...")
+        progress.create("Kodi English Setup Kit", "Restoring GUI settings preset...")
         try:
             message = _restore_guisettings_preset(addon, preset)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4352,12 +3922,12 @@ def _run_action(action):
         if not _confirm_guisettings_restore("the URL"):
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Restoring GUI settings from URL...")
+        progress.create("Kodi English Setup Kit", "Restoring GUI settings from URL...")
         try:
             message = _restore_guisettings_from_url(addon, url)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4366,7 +3936,7 @@ def _run_action(action):
 
     if action == "backup_sources":
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Backing up Kodi sources...",
             lambda: _backup_sources(addon),
         )
@@ -4377,7 +3947,7 @@ def _run_action(action):
         if not preset_name:
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Saving sources preset...",
             lambda: _save_sources_preset(addon, preset_name),
         )
@@ -4391,7 +3961,7 @@ def _run_action(action):
         if not new_name:
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Renaming sources preset...",
             lambda: _rename_sources_preset(addon, preset, new_name),
         )
@@ -4402,7 +3972,7 @@ def _run_action(action):
         if preset is None or not _confirm_delete_preset(preset):
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Deleting sources preset...",
             lambda: _delete_sources_preset(addon, preset),
         )
@@ -4416,7 +3986,7 @@ def _run_action(action):
         if not _confirm_sources_restore(preset_label):
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Restoring sources preset...",
             lambda: _restore_sources_preset(addon, preset),
         )
@@ -4429,7 +3999,7 @@ def _run_action(action):
         if not _confirm_sources_restore("the URL"):
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Restoring sources from URL...",
             lambda: _restore_sources_from_url(addon, url),
         )
@@ -4437,7 +4007,7 @@ def _run_action(action):
 
     if action == "backup_fenlightsettings":
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Backing up Fen Light settings...",
             lambda: _backup_fenlight_settings(addon),
         )
@@ -4448,7 +4018,7 @@ def _run_action(action):
         if not preset_name:
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Saving Fen Light settings preset...",
             lambda: _save_fenlight_settings_preset(addon, preset_name),
         )
@@ -4462,7 +4032,7 @@ def _run_action(action):
         if not new_name:
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Renaming Fen Light settings preset...",
             lambda: _rename_fenlight_settings_preset(addon, preset, new_name),
         )
@@ -4473,7 +4043,7 @@ def _run_action(action):
         if preset is None or not _confirm_delete_preset(preset):
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Deleting Fen Light settings preset...",
             lambda: _delete_fenlight_settings_preset(addon, preset),
         )
@@ -4490,81 +4060,25 @@ def _run_action(action):
         if not _confirm_fenlight_settings_restore(preset_label, target[1]):
             return
         _run_progress_action(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             "Restoring Fen Light settings preset...",
             lambda: _restore_fenlight_settings_preset(addon, preset, target),
         )
         return
 
-    if action == "backup_a4ksubtitlessettings":
-        _run_progress_action(
-            "Kodi Setup Kit",
-            "Backing up a4kSubtitles settings...",
-            lambda: _backup_a4ksubtitles_settings(addon),
-        )
-        return
 
-    if action == "save_a4ksubtitlessettings_preset":
-        preset_name = _prompt_preset_name("a4kSubtitles settings")
-        if not preset_name:
-            return
-        _run_progress_action(
-            "Kodi Setup Kit",
-            "Saving a4kSubtitles settings preset...",
-            lambda: _save_a4ksubtitles_preset(addon, preset_name),
-        )
-        return
 
-    if action == "rename_a4ksubtitlessettings_preset":
-        preset = _prompt_a4ksubtitles_preset()
-        if preset is None:
-            return
-        new_name = _prompt_preset_name("New a4kSubtitles settings")
-        if not new_name:
-            return
-        _run_progress_action(
-            "Kodi Setup Kit",
-            "Renaming a4kSubtitles settings preset...",
-            lambda: _rename_a4ksubtitles_preset(addon, preset, new_name),
-        )
-        return
 
-    if action == "delete_a4ksubtitlessettings_preset":
-        preset = _prompt_a4ksubtitles_preset()
-        if preset is None or not _confirm_delete_preset(preset):
-            return
-        _run_progress_action(
-            "Kodi Setup Kit",
-            "Deleting a4kSubtitles settings preset...",
-            lambda: _delete_a4ksubtitles_preset(addon, preset),
-        )
-        return
 
-    if action == "restore_a4ksubtitlessettings_builtin":
-        preset = _prompt_a4ksubtitles_preset()
-        if preset is None:
-            return
-        target = _prompt_a4ksubtitles_target()
-        if target is None:
-            return
-        preset_label = _preset_label(preset)
-        if not _confirm_a4ksubtitles_restore(preset_label, target[1]):
-            return
-        _run_progress_action(
-            "Kodi Setup Kit",
-            "Restoring a4kSubtitles settings preset...",
-            lambda: _restore_a4ksubtitles_preset(addon, preset, target),
-        )
-        return
 
     if action == "backup_skinsettings":
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Backing up skin settings...")
+        progress.create("Kodi English Setup Kit", "Backing up skin settings...")
         try:
             message = _backup_skin_settings(addon)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4576,12 +4090,12 @@ def _run_action(action):
         if not preset_name:
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Saving skin settings preset...")
+        progress.create("Kodi English Setup Kit", "Saving skin settings preset...")
         try:
             message = _save_skin_settings_preset(addon, preset_name)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4596,12 +4110,12 @@ def _run_action(action):
         if not new_name:
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Renaming skin settings preset...")
+        progress.create("Kodi English Setup Kit", "Renaming skin settings preset...")
         try:
             message = _rename_skin_settings_preset(addon, preset, new_name)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4613,12 +4127,12 @@ def _run_action(action):
         if preset is None or not _confirm_delete_preset(preset):
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Deleting skin settings preset...")
+        progress.create("Kodi English Setup Kit", "Deleting skin settings preset...")
         try:
             message = _delete_skin_settings_preset(addon, preset)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4633,12 +4147,12 @@ def _run_action(action):
         if not _confirm_skin_settings_restore(preset_label):
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Restoring skin settings preset...")
+        progress.create("Kodi English Setup Kit", "Restoring skin settings preset...")
         try:
             message = _restore_skin_settings_preset(addon, preset)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4652,12 +4166,12 @@ def _run_action(action):
         if not _confirm_skin_settings_restore("the URL"):
             return
         progress = xbmcgui.DialogProgress()
-        progress.create("Kodi Setup Kit", "Restoring skin settings from URL...")
+        progress.create("Kodi English Setup Kit", "Restoring skin settings from URL...")
         try:
             message = _restore_skin_settings_from_url(addon, url)
             progress.update(100, "Done")
             progress.close()
-            xbmcgui.Dialog().ok("Kodi Setup Kit", message)
+            xbmcgui.Dialog().ok("Kodi English Setup Kit", message)
         except Exception as exc:
             progress.close()
             _log("Install failed: %s\n%s" % (exc, traceback.format_exc()), xbmc.LOGERROR)
@@ -4666,7 +4180,7 @@ def _run_action(action):
 
     api_url = _get_setting(addon, "api_url").strip()
     if not api_url or "YOUR-VERCEL-PROJECT" in api_url:
-        xbmcgui.Dialog().ok("Kodi Setup Kit", "Set the Kodi Setup Kit bridge URL in the add-on settings first.")
+        xbmcgui.Dialog().ok("Kodi English Setup Kit", "Set the Kodi English Setup Kit bridge URL in the add-on settings first.")
         return
 
     password = _prompt_password()
@@ -4674,7 +4188,7 @@ def _run_action(action):
         return
 
     progress = xbmcgui.DialogProgress()
-    progress.create("Kodi Setup Kit", "Contacting Kodi Setup Kit bridge...")
+    progress.create("Kodi English Setup Kit", "Contacting Kodi English Setup Kit bridge...")
 
     try:
         bridge_data = _read_bridge_response(api_url, password)
@@ -4689,55 +4203,43 @@ def _run_action(action):
                     lambda: _install_sources(addon),
                 ),
                 (
-                    18,
+                    20,
                     "Restoring Fen Light settings preset...",
                     "Fen Light settings preset",
                     lambda: _install_fenlight_settings_preset(addon),
                 ),
                 (
-                    28,
-                    "Restoring a4kSubtitles settings preset...",
-                    "a4kSubtitles settings preset",
-                    lambda: _install_a4ksubtitles_settings_preset(addon),
-                ),
-                (
                     40,
-                    "Installing YouTube credentials...",
-                    "YouTube credentials",
-                    lambda: _install_youtube(addon, bridge_data),
-                ),
-                (
-                    52,
                     "Installing TorBox API key...",
                     "TorBox API key",
                     lambda: _install_torbox(addon, bridge_data),
                 ),
                 (
-                    64,
-                    "Installing a4kSubtitles credentials...",
-                    "a4kSubtitles credentials",
+                    50,
+                    "Installing OpenSubtitles login for a4kSubtitles...",
+                    "OpenSubtitles login",
                     lambda: _install_a4ksubtitles(addon, bridge_data),
                 ),
                 (
-                    76,
+                    60,
                     "Installing Cocoscrapers filters...",
                     "Cocoscrapers filters",
                     lambda: _install_cocoscrapers(addon),
                 ),
                 (
-                    88,
+                    75,
                     "Installing Kodi network and webserver settings...",
                     "Kodi network/webserver settings",
                     lambda: _install_advanced_network_settings(addon, bridge_data),
                 ),
                 (
-                    96,
+                    88,
                     "Installing Kodi keymaps...",
                     "Kodi keymaps",
                     lambda: _install_keymaps(addon),
                 ),
                 (
-                    98,
+                    95,
                     "Merging default favourites...",
                     "Default favourites",
                     lambda: _install_favourites(addon),
@@ -4746,26 +4248,22 @@ def _run_action(action):
             for percent, message, label, install_func in install_all_steps:
                 progress.update(percent, message)
                 _run_install_all_step(messages, label, install_func)
-        elif action == "install_youtube":
-            progress.update(25, "Installing YouTube credentials...")
-            messages.append(_install_youtube(addon, bridge_data))
+
         elif action == "install_torbox":
             progress.update(50, "Installing TorBox API key...")
             messages.append(_install_torbox(addon, bridge_data))
+        elif action == "install_a4ksubtitles":
+            progress.update(50, "Installing OpenSubtitles login for a4kSubtitles...")
+            messages.append(_install_a4ksubtitles(addon, bridge_data))
         elif action == "install_fenlight_gemini":
             progress.update(58, "Installing Fen Light Gemini AI Search keys...")
             messages.append(_install_fenlight_gemini(addon, bridge_data))
-        elif action == "install_a4ksubtitles":
-            progress.update(75, "Installing a4kSubtitles settings...")
-            messages.append(_install_a4ksubtitles(addon, bridge_data))
 
         progress.update(100, "Done")
         progress.close()
         summary = "\n".join(messages)
-        if action in ("install_youtube", "install_all"):
-            summary += "\n\nFamily members can still sign in to YouTube with their own Google account."
         xbmcgui.Dialog().ok(
-            "Kodi Setup Kit",
+            "Kodi English Setup Kit",
             summary,
         )
     except Exception as exc:
