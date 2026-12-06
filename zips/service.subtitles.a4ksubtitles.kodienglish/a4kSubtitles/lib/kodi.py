@@ -36,7 +36,7 @@ else:  # pragma: no cover
     import xbmcgui
     import xbmcvfs
 
-addon = xbmcaddon.Addon('service.subtitles.a4ksubtitles.patched')
+addon = xbmcaddon.Addon('service.subtitles.a4ksubtitles.kodienglish')
 addon_id = addon.getAddonInfo('id')
 addon_name = addon.getAddonInfo('name')
 addon_version = addon.getAddonInfo('version')
@@ -113,7 +113,7 @@ def fenlight_ui_language():  # pragma: no cover
     return str(language or 'en').strip().lower()
 
 def _fenlight_ui_language_from_settings_db():  # pragma: no cover
-    db_path = translate_path('special://profile/addon_data/plugin.video.fenlight.patched/databases/settings.db')
+    db_path = translate_path('special://profile/addon_data/plugin.video.fenlight.kodienglish/databases/settings.db')
     try:
         if not db_path or not xbmcvfs.exists(db_path):
             return ''

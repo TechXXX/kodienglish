@@ -29,7 +29,7 @@ msgid "Results limit"
 msgstr ""
 
 msgctxt "#33103"
-msgid "Auto search"
+msgid "Search automatically when a video has no English subtitles"
 msgstr ""
 
 msgctxt "#33104"

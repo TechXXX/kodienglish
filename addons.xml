@@ -507,7 +507,7 @@ v0.0.4.1001
             </assets>
         </extension>
     </addon>
-    <addon id="script.module.cocoscrapers" name="CocoScrapers Module" version="1.0.45.1" provider-name="CocoJoe">
+    <addon id="script.module.cocoscrapers" name="CocoScrapers Module" version="1.0.45.2" provider-name="CocoJoe">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.module.requests" />
@@ -532,7 +532,7 @@ v0.0.4.1001
                 <fanart>fanart.png</fanart>
                 <screenshot />
             </assets>
-            <news>Based on CocoScrapers 1.0.45: provider update disables Bitsearch and enables Knaben and Kickass2 for existing users.</news>
+            <news>1.0.45.2: the health check sorts by seconds (scrapers with results first, then those without), caps every scraper at 15 seconds so one slow source cannot hold it up, and times failing scrapers instead of showing 0.000s. Based on CocoScrapers 1.0.45: provider update disables Bitsearch and enables Knaben and Kickass2 for existing users.</news>
         </extension>
     </addon>
     <addon id="script.module.idna" name="idna" version="3.10.1" provider-name="Kim Davies">
@@ -895,15 +895,16 @@ v0.1.0
 - Initial log uploader with manual uploads, startup uploads, error-triggered uploads, redaction, and a stdlib VPS receiver.</news>
         </extension>
     </addon>
-    <addon id="service.subtitles.a4ksubtitles.kodienglish" name="a4kSubtitles English" version="3.23.72.1002" provider-name="DutchTech">
+    <addon id="service.subtitles.a4ksubtitles.kodienglish" name="a4kSubtitles English" version="3.23.72.1005" provider-name="DutchTech">
         <requires>
             <import addon="script.module.requests" />
             <import addon="vfs.libarchive" optional="true" />
         </requires>
         <extension point="xbmc.subtitle.module" library="main.py" />
+        <extension point="xbmc.service" library="service.py" start="startup" />
         <extension point="xbmc.addon.metadata">
             <summary lang="en">a4kSubtitles English - plain subtitle search and download</summary>
-            <description lang="en">Searches OpenSubtitles first and falls back to BSPlayer when OpenSubtitles finds nothing, then downloads the subtitle you pick, using the languages set in Kodi (English for Kodi English). This is a lean build: no background service, no AI translation and no automatic selection.</description>
+            <description lang="en">Searches OpenSubtitles first and falls back to BSPlayer when OpenSubtitles finds nothing, then downloads the subtitle you pick (or the best match automatically when a video has no English subtitle), using the languages set in Kodi (English for Kodi English). This is a lean build: no AI translation and no subtitle picking logic; a tiny service fetches the best English subtitle silently when a video has none.</description>
             <platform>all</platform>
             <reuselanguageinvoker>true</reuselanguageinvoker>
             <license>MIT License</license>
@@ -912,7 +913,16 @@ v0.1.0
             <assets>
                 <icon>icon.png</icon>
             </assets>
-            <news>[v3.23.72.1002]:
+            <news>[v3.23.72.1005]:
+  * The silent subtitle picks the plain version when an identical hearing-impaired (SDH) one is also available.
+
+[v3.23.72.1004]:
+  * Add a small background service: when a video starts with no English subtitle track it searches OpenSubtitles (BSPlayer as fallback), downloads the best match and switches it on, silently. Can be switched off with the Auto search setting.
+
+[v3.23.72.1003]:
+  * Fix the add-on failing to start: it still looked for the Dutch build's add-on id.
+
+[v3.23.72.1002]:
   * Only OpenSubtitles (needs an account) and BSPlayer are kept. BSPlayer is searched only when OpenSubtitles returns nothing. Removed Podnadpisi, SubDL, Addic7ed and SubSource.
 
 [v3.23.72.1001]:

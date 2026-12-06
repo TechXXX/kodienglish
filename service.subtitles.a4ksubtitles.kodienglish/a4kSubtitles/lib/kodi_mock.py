@@ -58,7 +58,7 @@ xbmcaddon = lambda: None
 __addon = lambda: None
 def __get_addon_info(name):
     if name == 'id':
-        return 'service.subtitles.a4ksubtitles.patched'
+        return 'service.subtitles.a4ksubtitles.kodienglish'
     elif name == 'name':
         return 'a4kSubtitles Patched'
     elif name == 'version':

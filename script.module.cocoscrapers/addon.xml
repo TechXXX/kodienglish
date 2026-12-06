@@ -1,4 +1,4 @@
-<addon id="script.module.cocoscrapers" name="CocoScrapers Module" version="1.0.45.1" provider-name="CocoJoe">
+<addon id="script.module.cocoscrapers" name="CocoScrapers Module" version="1.0.45.2" provider-name="CocoJoe">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0" />
 		<import addon="script.module.requests" />
@@ -23,6 +23,6 @@
 			<fanart>fanart.png</fanart>
 			<screenshot></screenshot>
 		</assets>
-		<news>Based on CocoScrapers 1.0.45: provider update disables Bitsearch and enables Knaben and Kickass2 for existing users.</news>
+		<news>1.0.45.2: the health check sorts by seconds (scrapers with results first, then those without), caps every scraper at 15 seconds so one slow source cannot hold it up, and times failing scrapers instead of showing 0.000s. Based on CocoScrapers 1.0.45: provider update disables Bitsearch and enables Knaben and Kickass2 for existing users.</news>
 	</extension>
 </addon>
