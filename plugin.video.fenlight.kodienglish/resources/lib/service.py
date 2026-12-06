@@ -134,8 +134,7 @@ class OnUpdateChanges:
 			import xbmcaddon
 			coco_addon = xbmcaddon.Addon('script.module.cocoscrapers')
 		except Exception as e:
-			logger('Fen Light', 'CocoScrapers not enabled as external scraper; CocoScrapers unavailable: %s' % str(e))
-			return
+			raise Exception('CocoScrapers module unavailable: %s' % str(e))
 		set_setting('external_scraper.module', 'script.module.cocoscrapers')
 		set_setting('external_scraper.name', coco_addon.getAddonInfo('name') or 'CocoScrapers Module')
 		set_setting('provider.external', 'true')

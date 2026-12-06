@@ -197,7 +197,7 @@ v0.1.0
 INFO: For latest changes see Changelog within Tools of add-on.</news>
         </extension>
     </addon>
-    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1037">
+    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1038">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.module.requests" version="2.19.1" />
@@ -220,7 +220,10 @@ INFO: For latest changes see Changelog within Tools of add-on.</news>
                 <icon>resources/media/fenlight_icon.png</icon>
                 <fanart>resources/media/fenlight_fanart2.jpg</fanart>
             </assets>
-            <news>[v2.0.16.1037]:
+            <news>[v2.0.16.1038]:
+  * Retry the switch to CocoScrapers on the next start when CocoScrapers is not available yet (for example still installing or disabled), instead of marking it done.
+
+[v2.0.16.1037]:
   * Require CocoScrapers as a dependency and make it the default external scraper. Installs with no scraper, or still pointing at Magneto, are switched to CocoScrapers once on update.
 
 [v2.0.16.1036]:
@@ -364,7 +367,7 @@ INFO: For latest changes see Changelog within Tools of add-on.</news>
             </assets>
         </extension>
     </addon>
-    <addon id="resource.images.studios.coloured" name="Studio Icons - Coloured" version="0.0.25" provider-name="Team Kodi">
+    <addon id="resource.images.studios.coloured" name="Studio Icons - Coloured" version="0.0.27" provider-name="Team Kodi">
         <extension point="kodi.resource.images" compile="true" type="studios" />
         <requires>
             <import addon="kodi.resource" version="1.0.0" />
