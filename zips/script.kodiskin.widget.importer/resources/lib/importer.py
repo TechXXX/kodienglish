@@ -90,6 +90,10 @@ ENGLISH_MENU_SUMMARY = "Home = TV Shows, hub 1102 = Movies, hub 1104 = Cloud Sto
 ENGLISH_SETTINGS_PRESET_PATH = (
     "resources/preloaded/skin-settings/skin.dutchtech.fuse.3.kodienglish/settings.xml"
 )
+ENGLISH_VIEWTYPES_PRESET_PATH = (
+    "resources/preloaded/viewtypes/skin.dutchtech.fuse.3.kodienglish-viewtypes.json"
+)
+SKINVARIABLES_DATA = "special://profile/addon_data/script.skinvariables/"
 USER_AGENT = "{}/0.1.19 Kodi".format(ADDON_ID)
 IMPORT_MODE_OVERWRITE = "overwrite"
 IMPORT_MODE_APPEND = "append"
@@ -295,6 +299,7 @@ def main() -> None:
                 settings_backup_dir = apply_english_menu_entries(
                     target_skin, video_rewrite, ui, ENGLISH_SETTINGS_PRESET_PATH
                 )
+                apply_english_viewtypes(target_skin, ui)
             if complete_af3_setup:
                 preset = skin_settings_preset_by_label(PRELOADED_AF3_SETTINGS_LABEL)
                 settings_payload = read_skin_settings_payload(skin_settings_preset_path(preset))
@@ -325,7 +330,7 @@ def main() -> None:
             if complete_af3_setup:
                 imported_note = "{} Imported MacBook AF3 skin settings.".format(imported_note)
             if preloaded_af3_english:
-                imported_note = "{} Applied the English AF3 skin settings ({}).".format(
+                imported_note = "{} Applied the English AF3 skin settings ({}) and saved views (Cloud Storage opens as a list). Reload the skin or restart Kodi.".format(
                     imported_note, ENGLISH_MENU_SUMMARY
                 )
 
@@ -631,6 +636,44 @@ def merge_skin_settings(existing: bytes, preset: bytes) -> bytes:
         target.text = setting.text or ""
     indent_element(root)
     return ET.tostring(root, encoding="utf-8")
+
+
+def merge_viewtypes(existing: bytes, preset: bytes) -> bytes:
+    """Set the preset's view choices inside an existing viewtypes file, keeping every other choice."""
+    try:
+        target = json.loads(existing.decode("utf-8-sig", "replace")) if existing.strip() else {}
+    except Exception:
+        target = {}
+    if not isinstance(target, dict):
+        target = {}
+    source = json.loads(preset.decode("utf-8-sig", "replace"))
+    for library, views in source.items():
+        if not isinstance(views, dict):
+            continue
+        bucket = target.setdefault(library, {})
+        if not isinstance(bucket, dict):
+            bucket = target[library] = {}
+        bucket.update(views)
+    return json.dumps(target, ensure_ascii=False).encode("utf-8")
+
+
+def apply_english_viewtypes(target_skin: str, ui: KodiUI) -> str:
+    """Remember the chosen views, for example Cloud Storage always opening as List Media."""
+    preset = english_menu_preset_path(ENGLISH_VIEWTYPES_PRESET_PATH).read_bytes()
+    target = vfs_join(SKINVARIABLES_DATA, "{}-viewtypes.json".format(target_skin))
+    ensure_vfs_dir(SKINVARIABLES_DATA)
+
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    backup_dir = vfs_join(ADDON_DATA, "backups", stamp, "script.skinvariables")
+    ensure_vfs_dir(backup_dir)
+
+    existing = b""
+    if vfs_exists(target):
+        copy_vfs(target, vfs_join(backup_dir, "{}-viewtypes.json".format(target_skin)))
+        existing = read_bytes_vfs(target)
+    write_bytes_vfs(target, merge_viewtypes(existing, preset))
+    ui.log("Applied English view choices for {}".format(target_skin))
+    return backup_dir
 
 
 def apply_english_menu_entries(

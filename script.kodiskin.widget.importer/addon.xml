@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="script.kodiskin.widget.importer"
        name="KodiSkin Widget Importer"
-       version="0.1.22"
+       version="0.1.23"
        provider-name="Kalter">
     <requires>
         <import addon="xbmc.python" version="3.0.0" />
@@ -18,7 +18,10 @@
         </assets>
         <platform>all</platform>
         <license>MIT</license>
-        <news>v0.1.22
+        <news>v0.1.23
+- "Preloaded AF3 English setup" now also saves the English view choices (Cloud Storage opens as a list) and leaves the home submenu empty
+
+v0.1.22
 - "Preloaded AF3 English setup" now also applies a full English AF3 skin settings file (the Dutch AF3 settings retargeted to Fen Light English, with the English menu entries on top), merged into the current settings so nothing else is changed.</news>
     </extension>
 </addon>
