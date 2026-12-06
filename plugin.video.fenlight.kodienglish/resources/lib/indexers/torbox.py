@@ -20,6 +20,13 @@ def _safe_cloud_data(result):
 	data = result.get('data') or []
 	return data if isinstance(data, list) else []
 
+def _cloud_item_is_listed(item):
+	# Expired, failed and removed downloads still come back from TorBox; their files are gone.
+	if not item.get('download_finished'): return False
+	if item.get('download_present') is False: return False
+	state = str(item.get('download_state') or item.get('status') or '').lower()
+	return not any(marker in state for marker in ('expired', 'failed', 'deleted', 'removed', 'unavailable', 'missing'))
+
 def tb_cloud(fresh=False):
 	def _builder():
 		for item in folders:
@@ -42,7 +49,7 @@ def tb_cloud(fresh=False):
 	def _fetch_bucket(media_type, cloud_function):
 		start = time()
 		try:
-			items = [{**i, 'media_type': media_type} for i in _safe_cloud_data(cloud_function()) if i.get('download_finished')]
+			items = [{**i, 'media_type': media_type} for i in _safe_cloud_data(cloud_function()) if _cloud_item_is_listed(i)]
 			results[media_type] = items
 			logger('Fen Light English', 'TorBox Cloud bucket loaded | type=%s | items=%s | seconds=%.2f' % (media_type, len(items), time() - start))
 		except Exception as e:
@@ -59,7 +66,7 @@ def tb_cloud(fresh=False):
 	for thread in threads: thread.join()
 	folders = results['torrent'] + results['usenet'] + results['webdl']
 	logger('Fen Light English', 'TorBox Cloud list loaded | total_items=%s | seconds=%.2f' % (len(folders), time() - start))
-	folders.sort(key=lambda k: k.get('updated_at', ''), reverse=True)
+	folders.sort(key=lambda k: k.get('created_at') or '', reverse=True)
 	handle = int(sys.argv[1])
 	add_items(handle, list(_builder()))
 	set_content(handle, 'files')

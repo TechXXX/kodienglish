@@ -1,4 +1,4 @@
-<addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1038">
+<addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1039">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.requests" version="2.19.1"/>
@@ -21,7 +21,10 @@
             <icon>resources/media/fenlight_icon.png</icon>
             <fanart>resources/media/fenlight_fanart2.jpg</fanart>
         </assets>
-        <news>[v2.0.16.1038]:
+        <news>[v2.0.16.1039]:
+  * Cloud Storage no longer lists expired, failed or removed TorBox downloads, and is sorted by date added, newest first.
+
+[v2.0.16.1038]:
   * Retry the switch to CocoScrapers on the next start when CocoScrapers is not available yet (for example still installing or disabled), instead of marking it done.
 
 [v2.0.16.1037]:
