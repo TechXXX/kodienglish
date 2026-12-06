@@ -25,7 +25,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="plugin.program.famyt" name="Kodi English Setup Kit" version="0.9.27" provider-name="DutchTech">
+    <addon id="plugin.program.famyt" name="Kodi English Setup Kit" version="0.9.28" provider-name="DutchTech">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.kodiskin.widget.importer" version="0.1.22" />
@@ -43,7 +43,10 @@
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/TechXXX/kodienglish</source>
-            <news>v0.9.27
+            <news>v0.9.28
+- Cocoscrapers filters step reads the default keywords even when the add-on is not loaded yet, and stops with a clear message instead of reporting success when Cocoscrapers is missing
+
+v0.9.27
 - Make the Setup Kit fully English: English sources, Fen Light, GUI and skin presets, named Kodi English
 - Restoring GUI and skin settings now merges into the existing settings instead of replacing them
 - Add the OpenSubtitles login step for a4kSubtitles English to Install everything

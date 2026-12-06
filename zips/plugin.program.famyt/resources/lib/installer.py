@@ -574,7 +574,9 @@ def _addon_install_path(addon_id):
     try:
         path = xbmcaddon.Addon(addon_id).getAddonInfo("path")
     except Exception:
-        return ""
+        # A hand-copied or still disabled add-on cannot be loaded, but its files exist.
+        fallback = _translate_path("special://home/addons/%s" % addon_id)
+        return fallback if os.path.isdir(fallback) else ""
     return _translate_path(path)
 
 
@@ -2733,6 +2735,11 @@ def _write_cocoscrapers_undesirables(addon_id, data_path):
         os.makedirs(data_path)
 
     default_keywords = _load_cocoscrapers_default_undesirables(addon_id)
+    if not default_keywords:
+        raise RuntimeError(
+            "Cocoscrapers is not installed or not enabled, so its undesirable keywords could not be read. "
+            "Install or enable Cocoscrapers first, then run this step again."
+        )
     disabled_defaults = set(_clean_undesirable_keywords(COCOSCRAPERS_DISABLED_DEFAULT_UNDESIRABLES))
     user_keywords = _clean_undesirable_keywords(COCOSCRAPERS_USER_UNDESIRABLES)
     db_path = os.path.join(data_path, "undesirables.db")
