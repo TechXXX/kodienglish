@@ -1,4 +1,59 @@
-[COLOR darkgoldenrod]GOD BLESS HIM AND KEEP HIM SAFE.[/COLOR]
+[COLOR dodgerblue][B]Version 2.0.16.1040[/B][/COLOR]
+- Daily shows released by date (The.Daily.Show.2026.12.09...) now play: such a release matches only the episode that aired that day, in TorBox, the cloud scrapers, CocoScrapers and every debrid file picker.
+- Omgwtf Today and Omgwtf Week in the Movies and TV Shows menus, under Trending (needs the feed link in Settings > Accounts, filled in by the Setup Kit).
+- Fixes from FenLight+ 2.5.5: searching titles with "&" or "#" works; cancelled or failed downloads delete the partial file and downloads are named after the release; Trakt syncs no longer overlap and a sync that fails halfway is retried; finished items no longer stay in In Progress; playback no longer fails on an empty TMDb year; Trakt list search and Popular list paging work; IMDb extras work again.
+- Trakt Trending lists are cached for 24 hours, every Trakt watched mark is logged, and of two matching season-pack files the bigger one is played.
+
+[COLOR dodgerblue][B]Version 2.0.16.1039[/B][/COLOR]
+- Cloud Storage no longer lists expired, failed or removed TorBox downloads, and is sorted by date added, newest first.
+
+[COLOR dodgerblue][B]Version 2.0.16.1038[/B][/COLOR]
+- Retry the switch to CocoScrapers on the next start when CocoScrapers is not available yet (for example still installing or disabled), instead of marking it done.
+
+[COLOR dodgerblue][B]Version 2.0.16.1037[/B][/COLOR]
+- Require CocoScrapers as a dependency and make it the default external scraper. Installs with no scraper, or still pointing at Magneto, are switched to CocoScrapers once on update.
+
+[COLOR dodgerblue][B]Version 2.0.16.1036[/B][/COLOR]
+- Add Rescrape and Select Source, and Select Source, to movie and episode context menus, and Check for Kodi Updates to movie and show menus.
+- Put Add to favourites at the top of movie and show context menus.
+
+[COLOR dodgerblue][B]Version 2.0.16.1035[/B][/COLOR]
+- Focus the in-progress or last-played episode when opening a show from a widget, including multi-season shows.
+- Retry failed TMDb lookups instead of hiding the show for a day, and keep real "not found" results cached.
+- Play the right episode from season packs whose file names carry audio tags such as DDP5.1; multi-episode files go last.
+- Retry and log TorBox resolve failures, and match TorBox cloud folders on whole words only.
+- Fix the Cloud Storage list crashing on open, always load it fresh, and show simpler folder and file rows.
+- Cancel the deferred next episode when playback is stopped early, and fit four-line source details on the playback screen.
+
+[COLOR dodgerblue][B]Version 2.0.16.1033[/B][/COLOR]
+- Move Trakt sign-in and token refresh to auth.trakt.tv while preserving saved authorization.
+
+[COLOR dodgerblue][B]Version 2.0.16.1032[/B][/COLOR]
+- Exclude expired, failed, deleted, unavailable, and missing TorBox cloud downloads from sources before autoplay.
+
+[COLOR dodgerblue][B]Version 2.0.16.1031[/B][/COLOR]
+- Clean up failed TorBox resolve transfers while keeping successful stored transfers alive.
+
+[COLOR dodgerblue][B]Version 2.0.16.1030[/B][/COLOR]
+- Add favourites through Kodi's live favourites service and sync movie/TV rows into Fen Light favourites.
+
+[COLOR dodgerblue][B]Version 2.0.16.1028[/B][/COLOR]
+- Install Kodi Log Uploader as a version-independent dependency for startup and manual diagnostics.
+
+[COLOR dodgerblue][B]Version 2.0.16.1027[/B][/COLOR]
+- Roll back the Magneto external-scraper migration. Existing installs pointed at Magneto are moved back to CocoScrapers when available, or have external scraping disabled cleanly if CocoScrapers is unavailable.
+
+[COLOR dodgerblue][B]Version 2.0.16.1026[/B][/COLOR]
+- Set Fen Light English's preferred Magneto providers during the Magneto migration so fresh and migrated installs land on the curated provider mix automatically.
+
+[COLOR dodgerblue][B]Version 2.0.16.1025[/B][/COLOR]
+- Add the missing Magneto migration update flag so the Coco-to-Magneto startup migration records completion instead of retrying every launch.
+
+[COLOR dodgerblue][B]Version 2.0.16.1024[/B][/COLOR]
+- Add Magneto as Fen Light English's default external scraper dependency, migrate CocoScrapers users to Magneto, carry over Coco undesirables settings, and support Magneto's legacy external scraper entrypoint.
+
+[COLOR dodgerblue][B]Version 2.0.16.1023[/B][/COLOR]
+- Preserve Kodi resume points for direct TorBox cloud-storage playback by resolving files through Kodi's stable plugin URL.
 
 [COLOR dodgerblue][B]Version 2.0.16.1021[/B][/COLOR]
 - Add restore-default actions for the OMDb and TheIntroDB API keys in Accounts settings.
@@ -182,7 +237,6 @@ NOTE: THERE ARE NO FIXES IN THIS RELEASE FOR REAL DEBRID INTEGRATION.
 [COLOR dodgerblue][B]Version 1.0.76[/B][/COLOR]
 - More fine tuning of random widgets, mainly concerning the shortcuts folder. This is quickly becoming messy code though, which I'm not a fan of.
 - Other changes/fixes.
-- God Bless him and keep him safe.
 
 [COLOR dodgerblue][B]Version 1.0.75[/B][/COLOR]
 - Couple more adjustments to random widgets functions.

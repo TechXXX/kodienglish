@@ -25,7 +25,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="plugin.program.famyt" name="Kodi English Setup Kit" version="0.9.28" provider-name="DutchTech">
+    <addon id="plugin.program.famyt" name="Kodi English Setup Kit" version="0.9.29" provider-name="DutchTech">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.kodiskin.widget.importer" version="0.1.22" />
@@ -43,7 +43,10 @@
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/TechXXX/kodienglish</source>
-            <news>v0.9.28
+            <news>v0.9.29
+- The TorBox step also fills in the Omgwtf feed link for Fen Light English, and Fen Light preset restores keep it
+
+v0.9.28
 - Cocoscrapers filters step reads the default keywords even when the add-on is not loaded yet, and stops with a clear message instead of reporting success when Cocoscrapers is missing
 
 v0.9.27
@@ -206,7 +209,7 @@ v0.1.0
 INFO: For latest changes see Changelog within Tools of add-on.</news>
         </extension>
     </addon>
-    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1039">
+    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1040">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.module.requests" version="2.19.1" />
@@ -229,7 +232,13 @@ INFO: For latest changes see Changelog within Tools of add-on.</news>
                 <icon>resources/media/fenlight_icon.png</icon>
                 <fanart>resources/media/fenlight_fanart2.jpg</fanart>
             </assets>
-            <news>[v2.0.16.1039]:
+            <news>[v2.0.16.1040]:
+  * Daily shows released by date (The.Daily.Show.2026.12.09...) now play: such a release matches only the episode that aired that day, in TorBox, the cloud scrapers, CocoScrapers and every debrid file picker.
+  * Omgwtf Today and Omgwtf Week in the Movies and TV Shows menus, under Trending (needs the feed link in Settings &gt; Accounts, filled in by the Setup Kit).
+  * Fixes from FenLight+ 2.5.5: searching titles with "&amp;" or "#" works; cancelled or failed downloads delete the partial file and downloads are named after the release; Trakt syncs no longer overlap and a sync that fails halfway is retried; finished items no longer stay in In Progress; playback no longer fails on an empty TMDb year; Trakt list search and Popular list paging work; IMDb extras work again.
+  * Trakt Trending lists are cached for 24 hours, every Trakt watched mark is logged, and of two matching season-pack files the bigger one is played.
+
+[v2.0.16.1039]:
   * Cloud Storage no longer lists expired, failed or removed TorBox downloads, and is sorted by date added, newest first.
 
 [v2.0.16.1038]:
@@ -315,7 +324,7 @@ INFO: For latest changes see Changelog within Tools of add-on.</news>
 INFO: For latest changes see Changelog within Tools of add-on.</news>
         </extension>
     </addon>
-    <addon id="plugin.video.themoviedb.helper.patched.kodienglish" version="6.15.2.12.1011" name="TMDb Helper Patched" provider-name="DutchTech">
+    <addon id="plugin.video.themoviedb.helper.patched.kodienglish" version="6.15.2.12.1012" name="TMDb Helper Patched" provider-name="DutchTech">
         <requires>
             <import addon="xbmc.python" version="3.0.1" />
             <import addon="script.module.requests" version="2.9.1" />

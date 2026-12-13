@@ -61,6 +61,7 @@ class OnUpdateChanges:
 				('enable_torbox_cloud_search', self.enable_torbox_cloud_search),
 				('rollback_magneto_external_scraper', self.rollback_magneto_external_scraper),
 				('enable_cocoscrapers_external_scraper', self.enable_cocoscrapers_external_scraper),
+				('add_omgwtf_menu_items', self.add_omgwtf_menu_items),
 			)
 			for setting_id, migration in migrations:
 				update_setting_id = 'updatechecks.%s' % setting_id
@@ -70,6 +71,23 @@ class OnUpdateChanges:
 		except Exception as e:
 			logger('Fen Light', 'OnUpdateChanges Service Failed: %s' % str(e))
 		return logger('Fen Light', 'OnUpdateChanges Service Finished')
+
+	def add_omgwtf_menu_items(self):
+		from caches.navigator_cache import navigator_cache, main_menus
+		for list_name in ('MovieList', 'TVShowList'):
+			new_items = [i for i in main_menus[list_name] if i.get('action', '').startswith('omgwtf_')]
+			navigator_cache.set_list(list_name, 'default', main_menus[list_name])
+			edited = navigator_cache.get_list(list_name, 'edited')
+			if not edited: continue
+			actions = [i.get('action') for i in edited]
+			missing = [i for i in new_items if i['action'] not in actions]
+			if not missing: continue
+			anchor = next((n for n, i in enumerate(edited) if i.get('action', '').endswith('_trending_recent')), None)
+			if anchor is None: anchor = next((n for n, i in enumerate(edited) if i.get('action', '').endswith('_trending')), -1)
+			position = anchor + 1 if anchor >= 0 else len(edited)
+			edited[position:position] = missing
+			navigator_cache.set_list(list_name, 'edited', edited)
+		logger('Fen Light', 'Omgwtf Today/Week added to the Movies and TV Shows menus.')
 
 	def refresh_addon_keys(self):
 		from caches.settings_cache import get_setting, set_setting, restore_setting_default
@@ -178,6 +196,7 @@ class TraktMonitor:
 				if status == 'failed': logger('Fen Light', trakt_service_string % ('Failed. Error from Trakt', next_update_string))
 				else:
 					if status in ('success', 'no account'): logger('Fen Light', trakt_service_string % ('Success. %s' % trakt_success_line_dict[status], next_update_string))
+					elif status == 'partial': logger('Fen Light', trakt_service_string % ('Partial. Some Trakt data could not be fetched, retrying next update', next_update_string))
 					else: logger('Fen Light', trakt_service_string % ('Success. No Changes Needed', next_update_string))# 'not needed'
 					if status == 'success' and get_setting('fenlight.trakt.refresh_widgets', 'false') == 'true': run_plugin({'mode': 'kodi_refresh'})
 			except Exception as e: logger('Fen Light', trakt_service_string % ('Failed', 'The following Error Occured: %s' % str(e)))

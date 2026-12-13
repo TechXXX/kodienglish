@@ -176,7 +176,7 @@ class TorBoxAPI:
 		if isinstance(data, int): return data
 		return data.get('usenet_id') or data.get('usenetdownload_id') or data.get('usenetdownloadId') or data.get('id') or ''
 
-	def resolve_usenet_search(self, link, name, title, season, episode):
+	def resolve_usenet_search(self, link, name, title, season, episode, premiered=None):
 		try:
 			file_url, usenet_id = None, None
 			extensions = supported_video_extensions()
@@ -194,9 +194,9 @@ class TorBoxAPI:
 				return None
 			if season:
 				pre_filter_count = len(selected_files)
-				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'])]
+				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'], premiered=premiered)]
 				# A single-episode file beats a bigger multi-episode one (it starts at an earlier episode).
-				selected_files.sort(key=lambda k: is_multi_episode(k['filename']))
+				selected_files.sort(key=lambda k: (is_multi_episode(k['filename']), -k['size']))
 				if not selected_files:
 					logger('Fen Light English', 'TorBox Usenet Search resolve failed | reason=episode_filter | usenet_id=%s | before=%s | target=S%02dE%02d' % (
 						usenet_id, pre_filter_count, int(season), int(episode)))
@@ -282,7 +282,7 @@ class TorBoxAPI:
 			if attempt < attempts: sleep(delay)
 		return None, attempts, reason
 
-	def resolve_magnet(self, magnet_url, info_hash, store_to_cloud, title, season, episode):
+	def resolve_magnet(self, magnet_url, info_hash, store_to_cloud, title, season, episode, premiered=None):
 		step = 'start'
 		try:
 			file_url, match, torrent_id = None, False, None
@@ -307,9 +307,9 @@ class TorBoxAPI:
 				logger('Fen Light English', 'TorBox resolve rejected transfer | reason=no_video_files | torrent_id=%s | title=%s' % (torrent_id, title))
 				return None
 			if season:
-				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'])]
+				selected_files = [i for i in selected_files if seas_ep_filter(season, episode, i['filename'], premiered=premiered)]
 				# A single-episode file beats a bigger multi-episode one (it starts at an earlier episode).
-				selected_files.sort(key=lambda k: is_multi_episode(k['filename']))
+				selected_files.sort(key=lambda k: (is_multi_episode(k['filename']), -k['size']))
 			else:
 				if self._m2ts_check(selected_files):
 					logger('Fen Light English', 'TorBox resolve rejected transfer | reason=m2ts_folder | torrent_id=%s | title=%s' % (torrent_id, title))

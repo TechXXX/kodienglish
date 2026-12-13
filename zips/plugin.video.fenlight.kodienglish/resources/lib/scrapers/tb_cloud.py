@@ -26,6 +26,7 @@ class source:
 			filter_title = filter_by_name(self.scrape_provider)
 			self.media_type, title = info.get('media_type'), info.get('title')
 			self.year, self.season, self.episode = int(info.get('year')), info.get('season'), info.get('episode')
+			self.premiered = info.get('premiered') if info.get('media_type') == 'episode' else None
 			self.tmdb_id, self.imdb_id = info.get('tmdb_id'), info.get('imdb_id')
 			self.force_usenet_search = info.get('force_tb_usenet_search') in (True, 'true', 'True')
 			self.search_title = clean_file_name(title).replace('&', 'and')
@@ -48,7 +49,7 @@ class source:
 								pass
 							elif item.get('package'):
 								if not self._title_matches_pack(file_name): continue
-							elif not check_title(title, file_name, self.aliases, self.year, self.season, self.episode): continue
+							elif not check_title(title, file_name, self.aliases, self.year, self.season, self.episode, premiered=self.premiered): continue
 						display_name = clean_file_name(file_name).replace('html', ' ').replace('+', ' ').replace('-', ' ')
 						source_label = ''
 						source_site = self.scrape_provider
@@ -100,7 +101,7 @@ class source:
 					folder_name = clean_title(normalized)
 					if self.media_type == 'movie':
 						if not any(x in normalized for x in year_query_list): continue
-					elif not seas_ep_filter(self.season, self.episode, normalized): continue
+					elif not seas_ep_filter(self.season, self.episode, normalized, premiered=self.premiered): continue
 					file['folder_id'] = folder_id
 					append(file)
 		except: return
@@ -121,7 +122,7 @@ class source:
 					folder_name = clean_title(normalized)
 					if self.media_type == 'movie':
 						if not any(x in normalized for x in year_query_list): continue
-					elif not seas_ep_filter(self.season, self.episode, normalized): continue
+					elif not seas_ep_filter(self.season, self.episode, normalized, premiered=self.premiered): continue
 					file['folder_id'] = folder_id
 					file['direct_debrid_link'] = 'usenet'
 					append(file)
@@ -144,7 +145,7 @@ class source:
 					folder_name = clean_title(normalized)
 					if self.media_type == 'movie':
 						if not any(x in normalized for x in year_query_list): continue
-					elif not seas_ep_filter(self.season, self.episode, normalized): continue
+					elif not seas_ep_filter(self.season, self.episode, normalized, premiered=self.premiered): continue
 					file['short_name'] = file_name
 					file['name'] = file_name
 					file['folder_id'] = folder_id
@@ -245,7 +246,7 @@ class source:
 
 	def _episode_result_type(self, file_name):
 		if not self._title_matches_pack(file_name): return ''
-		if seas_ep_filter(self.season, self.episode, file_name): return 'episode'
+		if seas_ep_filter(self.season, self.episode, file_name, premiered=self.premiered): return 'episode'
 		if self._episode_in_range(file_name): return 'season'
 		if self._has_wrong_single_episode(file_name): return ''
 		if self._has_season_marker(file_name): return 'season'
@@ -267,7 +268,16 @@ class source:
 		for marker in split_markers:
 			if marker in release:
 				return clean_title(release.split(marker, 1)[0])
+		# A release named by air date (The.Daily.Show.2026.12.09...) has its title before the date.
+		airdate = self._airdate_marker()
+		if airdate and airdate in release: return clean_title(release.split(airdate, 1)[0])
 		return ''
+
+	def _airdate_marker(self):
+		try:
+			year, month, day = (int(i) for i in re.fullmatch(r'(\d{4})[-.](\d{2})[-.](\d{2})', str(self.premiered or '').strip()[:10]).groups())
+			return '.%04d.%02d.%02d.' % (year, month, day)
+		except: return ''
 
 	def _has_season_marker(self, file_name):
 		release = '.%s.' % re.sub(r'[^a-z0-9]+', '.', normalize(file_name).lower()).strip('.')

@@ -20,7 +20,8 @@ progress_dialog, external, trakt_user_active, show_unaired_watchlist = kodi_util
 lists_sort_order, trakt_client, trakt_secret, tmdb_api_key = settings.lists_sort_order, settings.trakt_client, settings.trakt_secret, settings.tmdb_api_key
 clear_all_trakt_cache_data, cache_trakt_object, clear_trakt_calendar = trakt_cache.clear_all_trakt_cache_data, trakt_cache.cache_trakt_object, trakt_cache.clear_trakt_calendar
 trakt_data_cache = trakt_cache.trakt_cache
-trakt_watched_cache, reset_activity, clear_trakt_list_contents_data = trakt_cache.trakt_watched_cache, trakt_cache.reset_activity, trakt_cache.clear_trakt_list_contents_data
+trakt_watched_cache, clear_trakt_list_contents_data = trakt_cache.trakt_watched_cache, trakt_cache.clear_trakt_list_contents_data
+get_cached_activity, save_activity = trakt_cache.get_cached_activity, trakt_cache.save_activity
 clear_daily_cache = trakt_cache.clear_daily_cache
 clear_trakt_collection_watchlist_data, clear_trakt_hidden_data = trakt_cache.clear_trakt_collection_watchlist_data, trakt_cache.clear_trakt_hidden_data
 clear_trakt_recommendations, clear_trakt_list_data = trakt_cache.clear_trakt_recommendations, trakt_cache.clear_trakt_list_data
@@ -36,6 +37,8 @@ DEFAULT_TRAKT_TOKEN_EXPIRES_IN = 7776000
 TRAKT_REFRESH_EARLY_SECONDS = 3600
 TRAKT_REFRESH_LOCK_PROPERTY = 'fenlight.trakt_refreshing_token'
 TRAKT_REFRESH_LOCK_WAIT_MS = 30000
+SYNC_STALE_AFTER, SYNC_WAIT_LIMIT = 600, 30000
+sync_running_prop = 'fenlight.trakt.sync_running'
 TRAKT_AUTH_PROMPT_PROPERTY = 'fenlight.trakt_auth_prompt_active'
 TV_WATCHED_PROGRESS_REPAIR = 'trakt_tv_watched_progress_repair_20260704'
 TRAKT_LIST_PAGE_LIMIT = 250
@@ -319,7 +322,7 @@ def trakt_revoke_authentication(dummy=''):
 def trakt_movies_trending(page_no):
 	string = 'trakt_movies_trending_%s' % page_no
 	params = {'path': 'movies/trending/%s', 'params': {'limit': 20}, 'page_no': page_no}
-	return lists_cache_object(get_trakt, string, params)
+	return lists_cache_object(get_trakt, string, params, expiration=24)
 
 def trakt_movies_trending_recent(page_no):
 	current_year = get_datetime().year
@@ -352,7 +355,7 @@ def trakt_recommendations(media_type):
 def trakt_tv_trending(page_no):
 	string = 'trakt_tv_trending_%s' % page_no
 	params = {'path': 'shows/trending/%s', 'params': {'limit': 20}, 'page_no': page_no}
-	return lists_cache_object(get_trakt, string, params)
+	return lists_cache_object(get_trakt, string, params, expiration=24)
 
 def trakt_tv_trending_recent(page_no):
 	current_year = get_datetime().year
@@ -418,9 +421,26 @@ def trakt_get_hidden_items(list_type):
 	params = {'path': 'users/hidden/%s', 'path_insert': list_type, 'params': {'limit': 1500, 'type': 'show'}, 'with_auth': True, 'pagination': False}
 	return cache_trakt_object(_process, string, params)
 
+def log_trakt_watched_mark(stage, action, media, media_id, tvdb_id, season, episode, key, result=''):
+	# Diagnostics only: every Trakt history write is logged with what is playing and who asked for it.
+	try:
+		import threading, traceback
+		callers = ' < '.join('%s:%s' % (i.name, i.lineno) for i in reversed(traceback.extract_stack()[:-2][-6:]))
+		try:
+			player = xbmc_player()
+			if player.isPlayingVideo(): playing = 'time=%.0f/%.0f' % (player.getTime(), player.getTotalTime())
+			else: playing = 'not playing'
+		except: playing = 'player unknown'
+		logger('Fen Light English', 'Trakt history %s | action=%s | media=%s | id=%s=%s | tvdb=%s | season=%s | episode=%s | fen_playing=%s S%sE%s | %s | thread=%s | caller=%s%s' % (
+			stage, action, media, key, media_id, tvdb_id, season, episode, get_property('fenlight.current_tmdb_id') or '-',
+			get_property('fenlight.current_season') or '-', get_property('fenlight.current_episode') or '-', playing,
+			threading.current_thread().name, callers, (' | %s' % result) if result else ''))
+	except: pass
+
 def trakt_watched_status_mark(action, media, media_id, tvdb_id=0, season=None, episode=None, key='tmdb'):
 	if action == 'mark_as_watched': url, result_key = 'sync/history', 'added'
 	else: url, result_key = 'sync/history/remove', 'deleted'
+	log_trakt_watched_mark('request', action, media, media_id, tvdb_id, season, episode, key)
 	if media == 'movies':
 		success_key = 'movies'
 		data = {'movies': [{'ids': {key: media_id}}]}
@@ -431,6 +451,7 @@ def trakt_watched_status_mark(action, media, media_id, tvdb_id=0, season=None, e
 		else: data = {'shows': [{'ids': {key: media_id}, 'seasons': [{'number': int(season)}]}]}#season
 	result = call_trakt(url, data=data)
 	success = result[result_key][success_key] > 0
+	log_trakt_watched_mark('result', action, media, media_id, tvdb_id, season, episode, key, 'trakt_count=%s | success=%s' % (result[result_key][success_key], success))
 	if not success:
 		if media != 'movies' and tvdb_id != 0 and key != 'tvdb': return trakt_watched_status_mark(action, media, tvdb_id, 0, season, episode, 'tvdb')
 	return success
@@ -834,13 +855,14 @@ def trakt_progress_movies(progress_info):
 		if not tmdb_id: return
 		obj = ('movie', str(tmdb_id), '', '', str(round(item['progress'], 1)), 0, item['paused_at'], item['id'], item['movie']['title'])
 		insert_append(obj)
+	if not isinstance(progress_info, list): return False
 	insert_list = []
 	insert_append = insert_list.append
 	progress_items = [i for i in progress_info  if i['type'] == 'movie' and i['progress'] > 1]
-	if not progress_items: return
 	threads = list(make_thread_list(_process, progress_items))
 	[i.join() for i in threads]
-	trakt_watched_cache.set_bulk_movie_progress(insert_list)
+	trakt_watched_cache.set_bulk_movie_progress(insert_list)  # an empty list clears the last finished item
+	return True
 
 def trakt_progress_tv(progress_info):
 	def _process_tmdb_ids(item):
@@ -858,16 +880,17 @@ def trakt_progress_tv(progress_info):
 						if season > 0: yield ('episode', str(tmdb_id), season, p_item['episode']['number'], str(round(p_item['progress'], 1)),
 												0, p_item['paused_at'], p_item['id'], p_item['show']['title'])
 			except: pass
+	if not isinstance(progress_info, list): return False
 	tmdb_list = []
 	tmdb_list_append = tmdb_list.append
 	progress_items = [i for i in progress_info if i['type'] == 'episode' and i['progress'] > 1]
-	if not progress_items: return
 	all_shows = [i['show'] for i in progress_items]
 	all_shows = [i for n, i in enumerate(all_shows) if not i in all_shows[n + 1:]] # remove duplicates
 	threads = list(make_thread_list(_process_tmdb_ids, all_shows))
 	[i.join() for i in threads]
 	insert_list = list(_process())
-	trakt_watched_cache.set_bulk_tvshow_progress(insert_list)
+	trakt_watched_cache.set_bulk_tvshow_progress(insert_list)  # an empty list clears the last finished item
+	return True
 
 def trakt_official_status(media_type):
 	if not addon_installed('script.trakt'): return True
@@ -925,6 +948,19 @@ def get_trakt(params):
 	return result[0] if params.get('pagination', True) else result
 
 def trakt_sync_activities(force_update=False):
+	# the service and watched/list actions all start syncs; let one finish before the next starts
+	waited = 0
+	while waited < SYNC_WAIT_LIMIT:
+		try: running_since = float(get_property(sync_running_prop))
+		except: break
+		if time.time() - running_since > SYNC_STALE_AFTER: break
+		sleep(500)
+		waited += 500
+	kodi_utils.set_property(sync_running_prop, str(time.time()))
+	try: return _trakt_sync_activities(force_update)
+	finally: clear_property(sync_running_prop)
+
+def _trakt_sync_activities(force_update=False):
 	# def clear_watched_tvshow_cache():
 	# 	from modules.watched_status import clear_cache_watched_tvshow_status
 	# 	clear_cache_watched_tvshow_status(watched_indicators=1)
@@ -955,10 +991,11 @@ def trakt_sync_activities(force_update=False):
 	try: latest = trakt_get_activity()
 	except: return 'failed'
 	if not isinstance(latest, dict): return 'failed'
-	cached = reset_activity(latest)
+	cached = get_cached_activity()
 	if not _compare(latest['all'], cached['all']):
 		if _repair_empty_tv_watched_cache(): return 'success'
 		return 'not needed'
+	complete = True
 	lists_actions, refresh_movies_progress, refresh_shows_progress, clear_tvshow_watched_cache = [], False, False, False
 	cached_movies, latest_movies = cached['movies'], latest['movies']
 	cached_shows, latest_shows = cached['shows'], latest['shows']
@@ -975,10 +1012,10 @@ def trakt_sync_activities(force_update=False):
 		clear_trakt_hidden_data('progress_watched')
 	if _compare(latest_movies['watched_at'], cached_movies['watched_at']):
 		clear_properties('movie')
-		trakt_indicators_movies()
+		if trakt_indicators_movies() is False: complete = False
 	if _compare(latest_episodes['watched_at'], cached_episodes['watched_at']):
 		clear_properties('episode')
-		trakt_indicators_tv()
+		if trakt_indicators_tv() is False: complete = False
 		# clear_tvshow_watched_cache = True
 	if _compare(latest_movies['paused_at'], cached_movies['paused_at']): refresh_movies_progress = True
 	if _compare(latest_episodes['paused_at'], cached_episodes['paused_at']): refresh_shows_progress = True
@@ -988,13 +1025,15 @@ def trakt_sync_activities(force_update=False):
 		progress_info = trakt_playback_progress()
 		if refresh_movies_progress:
 			clear_properties('movie')
-			trakt_progress_movies(progress_info)
+			if trakt_progress_movies(progress_info) is False: complete = False
 		if refresh_shows_progress:
 			clear_properties('episode')
-			trakt_progress_tv(progress_info)
+			if trakt_progress_tv(progress_info) is False: complete = False
 	if lists_actions:
 		for item in lists_actions:
 			clear_trakt_list_data(item)
 			clear_trakt_list_contents_data(item)
 	# if clear_tvshow_watched_cache: clear_watched_tvshow_cache()
+	if not complete: return 'partial'
+	save_activity(latest)
 	return 'success'
