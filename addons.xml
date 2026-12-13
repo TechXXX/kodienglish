@@ -209,10 +209,11 @@ v0.1.0
 INFO: For latest changes see Changelog within Tools of add-on.</news>
         </extension>
     </addon>
-    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1040">
+    <addon id="plugin.video.fenlight.kodienglish" name="Fen Light English" provider-name="Tikipeter" version="2.0.16.1041">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
             <import addon="script.module.requests" version="2.19.1" />
+            <import addon="plugin.video.youtube" />
             <import addon="script.module.cocoscrapers" version="1.0.45" />
             <import addon="service.kodilog.uploader" />
         </requires>
@@ -232,7 +233,10 @@ INFO: For latest changes see Changelog within Tools of add-on.</news>
                 <icon>resources/media/fenlight_icon.png</icon>
                 <fanart>resources/media/fenlight_fanart2.jpg</fanart>
             </assets>
-            <news>[v2.0.16.1040]:
+            <news>[v2.0.16.1041]:
+  * Installs the YouTube add-on, which trailers need. Without it, Trailer only said "Youtube Plugin needed for playback".
+
+[v2.0.16.1040]:
   * Daily shows released by date (The.Daily.Show.2026.12.09...) now play: such a release matches only the episode that aired that day, in TorBox, the cloud scrapers, CocoScrapers and every debrid file picker.
   * Omgwtf Today and Omgwtf Week in the Movies and TV Shows menus, under Trending (needs the feed link in Settings &gt; Accounts, filled in by the Setup Kit).
   * Fixes from FenLight+ 2.5.5: searching titles with "&amp;" or "#" works; cancelled or failed downloads delete the partial file and downloads are named after the release; Trakt syncs no longer overlap and a sync that fails halfway is retried; finished items no longer stay in In Progress; playback no longer fails on an empty TMDb year; Trakt list search and Popular list paging work; IMDb extras work again.
