@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="service.subtitles.a4ksubtitles.kodienglish"
        name="a4kSubtitles English"
-       version="3.23.72.1005"
+       version="3.23.72.1006"
        provider-name="DutchTech">
     <requires>
       <import addon="script.module.requests"/>
@@ -20,7 +20,10 @@
         <assets>
             <icon>icon.png</icon>
         </assets>
-        <news>[v3.23.72.1005]:
+        <news>[v3.23.72.1006]:
+  * Trailers no longer show "IMDB ID is not provided": the silent English subtitle search now skips YouTube videos and anything shorter than 5 minutes.
+
+[v3.23.72.1005]:
   * The silent subtitle picks the plain version when an identical hearing-impaired (SDH) one is also available.
 
 [v3.23.72.1004]:

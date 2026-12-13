@@ -1077,7 +1077,7 @@ v0.1.0
 - Initial log uploader with manual uploads, startup uploads, error-triggered uploads, redaction, and a stdlib VPS receiver.</news>
         </extension>
     </addon>
-    <addon id="service.subtitles.a4ksubtitles.kodienglish" name="a4kSubtitles English" version="3.23.72.1005" provider-name="DutchTech">
+    <addon id="service.subtitles.a4ksubtitles.kodienglish" name="a4kSubtitles English" version="3.23.72.1006" provider-name="DutchTech">
         <requires>
             <import addon="script.module.requests" />
             <import addon="vfs.libarchive" optional="true" />
@@ -1095,7 +1095,10 @@ v0.1.0
             <assets>
                 <icon>icon.png</icon>
             </assets>
-            <news>[v3.23.72.1005]:
+            <news>[v3.23.72.1006]:
+  * Trailers no longer show "IMDB ID is not provided": the silent English subtitle search now skips YouTube videos and anything shorter than 5 minutes.
+
+[v3.23.72.1005]:
   * The silent subtitle picks the plain version when an identical hearing-impaired (SDH) one is also available.
 
 [v3.23.72.1004]:

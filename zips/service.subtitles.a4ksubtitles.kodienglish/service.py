@@ -16,6 +16,10 @@ import xbmcaddon
 ADDON = xbmcaddon.Addon()
 ENGLISH_CODES = ('eng', 'en', 'english')
 START_DELAY_SECONDS = 4
+# Trailers and clips: YouTube plays (resolved through its local proxy) and
+# anything shorter than this are skipped; they have no IMDb id to search with.
+MIN_DURATION_SECONDS = 300
+YOUTUBE_MARKERS = ('plugin.video.youtube', 'youtube.com', 'googlevideo.com', 'dash?file=')
 
 
 def log(message, level=xbmc.LOGINFO):
@@ -28,6 +32,26 @@ def has_english_subtitle(player):
     except Exception:
         return False
     return any((str(code) or '').strip().lower() in ENGLISH_CODES for code in streams)
+
+
+def skip_reason(player):
+    paths = []
+    try:
+        paths.append(player.getPlayingFile())
+    except Exception:
+        pass
+    for label in ('Player.FilenameAndPath', 'Player.Folderpath'):
+        paths.append(xbmc.getInfoLabel(label))
+    joined = ' '.join(str(path or '') for path in paths).lower()
+    if any(marker in joined for marker in YOUTUBE_MARKERS):
+        return 'YouTube video'
+    try:
+        total = player.getTotalTime()
+    except Exception:
+        total = 0
+    if 0 < total < MIN_DURATION_SECONDS:
+        return 'video shorter than %d minutes' % (MIN_DURATION_SECONDS // 60)
+    return ''
 
 
 class SubtitleWatcher(xbmc.Player):
@@ -55,6 +79,10 @@ class SubtitleWatcher(xbmc.Player):
         if self.monitor.waitForAbort(START_DELAY_SECONDS):
             return
         if generation != self.generation or not self.isPlayingVideo():
+            return
+        reason = skip_reason(self)
+        if reason:
+            log('%s, not searching' % reason)
             return
         if has_english_subtitle(self):
             log('English subtitle already available, not searching')
