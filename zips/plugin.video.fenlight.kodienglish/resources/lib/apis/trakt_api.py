@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 import json
+import os
+import random
+import threading
 import time
 import requests
 from urllib.parse import unquote, urlencode
@@ -35,8 +38,6 @@ timeout = 20
 EXPIRY_1_DAY, EXPIRY_1_WEEK = 24, 168
 DEFAULT_TRAKT_TOKEN_EXPIRES_IN = 7776000
 TRAKT_REFRESH_EARLY_SECONDS = 3600
-TRAKT_REFRESH_LOCK_PROPERTY = 'fenlight.trakt_refreshing_token'
-TRAKT_REFRESH_LOCK_WAIT_MS = 30000
 SYNC_STALE_AFTER, SYNC_WAIT_LIMIT = 600, 30000
 sync_running_prop = 'fenlight.trakt.sync_running'
 TRAKT_AUTH_PROMPT_PROPERTY = 'fenlight.trakt_auth_prompt_active'
@@ -70,16 +71,6 @@ def _trakt_expires_at():
 	try: return float(get_setting('fenlight.trakt.expires'))
 	except: return 0.0
 
-def _trakt_token_needs_refresh():
-	return time.time() + TRAKT_REFRESH_EARLY_SECONDS >= _trakt_expires_at()
-
-def _wait_for_trakt_refresh_lock():
-	waited = 0
-	while get_property(TRAKT_REFRESH_LOCK_PROPERTY) == 'true' and waited < TRAKT_REFRESH_LOCK_WAIT_MS:
-		sleep(250)
-		waited += 250
-	return get_property(TRAKT_REFRESH_LOCK_PROPERTY) != 'true'
-
 def no_client_key():
 	notification('Please set a valid Trakt Client ID Key')
 	return None
@@ -104,8 +95,9 @@ def call_trakt(path, params={}, data=None, is_delete=False, with_auth=True, meth
 		resp = None
 		if with_auth:
 			try:
-				_wait_for_trakt_refresh_lock()
-				if get_setting('fenlight.trakt.refresh') not in empty_setting_check and _trakt_token_needs_refresh(): trakt_refresh_token()
+				expires_at = _trakt_expires_at()
+				if get_setting('fenlight.trakt.refresh') not in empty_setting_check and time.time() + TRAKT_REFRESH_EARLY_SECONDS >= expires_at:
+					trakt_refresh_token(expired_at=expires_at)
 			except: pass
 			token = get_setting('fenlight.trakt.token')
 			if token: headers['Authorization'] = 'Bearer ' + token
@@ -138,7 +130,8 @@ def call_trakt(path, params={}, data=None, is_delete=False, with_auth=True, meth
 	try: status_code = response.status_code
 	except: return None
 	if status_code == 401:
-		if with_auth and get_setting('fenlight.trakt.refresh') not in empty_setting_check and trakt_refresh_token():
+		used_token = (headers.get('Authorization') or '')[len('Bearer '):]
+		if with_auth and get_setting('fenlight.trakt.refresh') not in empty_setting_check and trakt_refresh_token(used_token=used_token):
 			response = send_query()
 			try: status_code = response.status_code
 			except: return None
@@ -254,33 +247,96 @@ def trakt_get_device_token(device_codes):
 	except: pass
 	return result
 
-def trakt_refresh_token():
-	if get_property(TRAKT_REFRESH_LOCK_PROPERTY) == 'true':
-		if _wait_for_trakt_refresh_lock(): return not _trakt_token_needs_refresh()
-		return False
+# Trakt hands out a new refresh token with every renewal and retires the old one at once.
+# Several parts of Fen call Trakt at the same moment (the service's Trakt sync, widgets,
+# prefetch, each plugin call in its own Python process), so when the login is due they
+# all try to renew it. Only one may: the rest would send the retired refresh token, get
+# 400 Bad Request and mark the account logged out although it was just renewed.
+TRAKT_REFRESH_LOCK = 'fenlight.trakt.refresh_lock'
+TRAKT_REFRESH_LOCK_STALE = 45     # seconds: a lock older than this was left by a process that died
+TRAKT_REFRESH_LOCK_WAIT = 30      # seconds to wait for another renewal to finish
+_refresh_thread_lock = threading.Lock()
+
+def _stored_trakt_login():
+	# Token, refresh token and expiry straight from the settings database: the window-property
+	# copy that get_setting reads first can be older than what another process just saved.
+	from caches.settings_cache import settings_cache
+	token, refresh, expires = (settings_cache.get(i) for i in ('trakt.token', 'trakt.refresh', 'trakt.expires'))
+	try: expires = float(expires)
+	except: expires = 0.0
+	return token, refresh, expires
+
+def _acquire_refresh_lock():
+	# Window(10000) properties are shared by every Python process in Kodi. Write our id, wait a
+	# moment and read it back: if another process wrote at the same instant, only one id survives.
+	owner = '%s.%s.%s' % (os.getpid(), threading.get_ident(), random.randint(0, 1 << 30))
+	deadline = time.time() + TRAKT_REFRESH_LOCK_WAIT
+	while True:
+		current = get_property(TRAKT_REFRESH_LOCK)
+		try: held = bool(current) and time.time() - float(current.split('|', 1)[0]) < TRAKT_REFRESH_LOCK_STALE
+		except: held = False
+		if not held:
+			kodi_utils.set_property(TRAKT_REFRESH_LOCK, '%s|%s' % (time.time(), owner))
+			time.sleep(0.1)
+			if get_property(TRAKT_REFRESH_LOCK).endswith('|%s' % owner): return owner
+		if time.time() > deadline: return None
+		time.sleep(0.25)
+
+def _release_refresh_lock(owner):
+	if owner and get_property(TRAKT_REFRESH_LOCK).endswith('|%s' % owner): clear_property(TRAKT_REFRESH_LOCK)
+
+def _renewed_elsewhere(expired_at, used_token, sent_refresh=None):
+	# True when the stored login is newer than the one this caller was working with.
+	token, refresh, expires = _stored_trakt_login()
+	if token in empty_setting_check or refresh in empty_setting_check: return False
+	if sent_refresh is not None and refresh != sent_refresh: return True
+	if used_token is not None and token != used_token: return True
+	if expired_at is not None and expires > max(time.time(), expired_at): return True
+	return False
+
+def trakt_refresh_token(expired_at=None, used_token=None):
+	# expired_at: the expiry the caller saw when it decided to renew.
+	# used_token: the access token Trakt just refused with 401.
 	CLIENT_ID = trakt_client()
 	if CLIENT_ID in empty_setting_check: return no_client_key()
 	CLIENT_SECRET = trakt_secret()
 	if CLIENT_SECRET in empty_setting_check: return no_secret_key()
-	kodi_utils.set_property(TRAKT_REFRESH_LOCK_PROPERTY, 'true')
-	try:
-		data = {
-			'client_id': CLIENT_ID, 'client_secret': CLIENT_SECRET, 'redirect_uri': 'urn:ietf:wg:oauth:2.0:oob',
-			'grant_type': 'refresh_token', 'refresh_token': get_setting('fenlight.trakt.refresh')}
-		response = call_trakt("oauth/token", data=data, with_auth=False)
-		if response:
-			try:
-				set_setting('trakt.token', response["access_token"])
-				set_setting('trakt.refresh', response["refresh_token"])
-				set_setting('trakt.expires', _trakt_token_expiry(response))
+	with _refresh_thread_lock:
+		owner = _acquire_refresh_lock()
+		try:
+			if owner is None: logger('Fen Light English', 'Trakt token refresh: another renewal is still running after %ss, going ahead' % TRAKT_REFRESH_LOCK_WAIT)
+			if _renewed_elsewhere(expired_at, used_token):
+				logger('Fen Light English', 'Trakt token refresh skipped: already renewed by another part of Fen')
 				sync_trakt_auth_state()
 				return True
-			except Exception as e:
-				logger('Trakt Error', 'Token refresh response missing expected data: %s' % str(e))
-		sync_trakt_auth_state()
-		return False
-	finally:
-		clear_property(TRAKT_REFRESH_LOCK_PROPERTY)
+			token, refresh_token, expires = _stored_trakt_login()
+			if refresh_token in empty_setting_check:
+				sync_trakt_auth_state()
+				return False
+			data = {
+				'client_id': CLIENT_ID, 'client_secret': CLIENT_SECRET, 'redirect_uri': 'urn:ietf:wg:oauth:2.0:oob',
+				'grant_type': 'refresh_token', 'refresh_token': refresh_token}
+			response = call_trakt("oauth/token", data=data, with_auth=False)
+			if response:
+				try:
+					set_setting('trakt.token', response["access_token"])
+					set_setting('trakt.refresh', response["refresh_token"])
+					set_setting('trakt.expires', _trakt_token_expiry(response))
+					logger('Fen Light English', 'Trakt token refreshed')
+					sync_trakt_auth_state()
+					return True
+				except Exception as e:
+					logger('Trakt Error', 'Token refresh response missing expected data: %s' % str(e))
+			# Refused: if a process that did not wait for the lock renewed meanwhile, its login stands.
+			if _renewed_elsewhere(None, None, sent_refresh=refresh_token):
+				logger('Fen Light English', 'Trakt token refresh refused, but another part of Fen renewed the login meanwhile')
+				sync_trakt_auth_state()
+				return True
+			logger('Fen Light English', 'Trakt token refresh failed')
+			sync_trakt_auth_state()
+			return False
+		finally:
+			_release_refresh_lock(owner)
 
 def trakt_authenticate(dummy=''):
 	code = trakt_get_device_code()

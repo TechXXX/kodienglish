@@ -1,3 +1,6 @@
+[COLOR dodgerblue][B]Version 2.0.16.1042[/B][/COLOR]
+- Trakt no longer asks you to authorize again when Kodi starts as your login is being renewed. When several parts of Fen renewed it at the same moment, all but one were refused and the add-on thought you were logged out; now only one renews and the rest use its new login.
+
 [COLOR dodgerblue][B]Version 2.0.16.1041[/B][/COLOR]
 - Installs the YouTube add-on, which trailers need. Without it, Trailer only said "Youtube Plugin needed for playback".
 
