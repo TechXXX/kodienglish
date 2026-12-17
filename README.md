@@ -94,7 +94,7 @@ Current source-tree versions:
   Shield/Android shortcut helper for the English repo. It installs a
   KodiEnglish-specific keymap and opens Fen Light English source-select/rescrape
   for the focused AH2 movie or episode item.
-- `plugin.video.themoviedb.helper.patched.kodienglish` `6.15.2.12.1011`
+- `plugin.video.themoviedb.helper.patched.kodienglish` `6.15.2.12.1013`
   Patched TMDb Helper package used by the patched skin flow. It now includes
   the bundled Fen / Fen Patched player definitions, recommendations-window
   hardening and logging, authenticated Trakt username state, and the newer
@@ -105,6 +105,8 @@ Current source-tree versions:
   paths and safely handles missing or invalid Trakt stats JSON responses.
   It also reads nested Trakt stats and plain numbers in the stats reply, so the
   startup cron thread no longer stops on an unexpected stats shape.
+  Stat names that contain an underscore no longer stop the startup cron thread
+  with "too many values to unpack".
 - `skin.arctic.horizon.2.patched.kodienglish` `0.8.30.13.1007`
   Patched Arctic Horizon 2 package targeting the patched TMDb Helper addon id.
   It now supports the dedicated next-episode OSD action for Fen playback and
